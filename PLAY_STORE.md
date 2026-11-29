@@ -49,8 +49,16 @@ Perfetta per negozi, artigiani, campeggi, B&B, agenti e professionisti: nessun c
 
 Call2Chat funziona con WhatsApp ma non è affiliata a WhatsApp o Meta.
 
-**Short description (EN):**
-Unknown caller? Send them your WhatsApp message with one tap.
+**Altre lingue (dalla 1.9.5):** inglese (en-US), spagnolo (es-ES), portoghese (pt-PT), francese (fr-FR), tedesco (de-DE).
+Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..5.png`, copertine `store/copertina_{lingua}.png`.
+Rigenerare: `./gradlew testGithubDebugUnitTest --tests '*StoreShotsTest*'` (con la cartella /home/claude/shots) poi `python3 compose.py` e `python3 cover.py` in /home/claude/shots.
+
+## Novità 1.9.5
+- Notifica "Chiamata persa" (PhoneStateReceiver): se la chiamata riconosciuta squilla e non rispondi, la notifica si ripresenta.
+- Modelli pronti per categoria (campeggio, B&B, idraulico, negozio, immobiliare) nella riga dei messaggi.
+- Avviso quando restano 10 messaggi gratis; richiesta di recensione in-app dopo 10 invii (solo versione Play).
+- Backup automatico Android di impostazioni e allegati (il contatore sopravvive alla reinstallazione) + esporta/importa JSON.
+- R8 attivo: APK da 14,7 MB a 4,6 MB. Arresti anomali: Android vitals nella Play Console.
 
 ## Note tecniche
 - Usa il ruolo "Filtro chiamate" di Android (CallScreeningService): Android passa all'app solo i numeri non in rubrica. Nessun permesso su rubrica, registro chiamate o accessibilità.
