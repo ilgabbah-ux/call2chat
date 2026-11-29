@@ -1,6 +1,6 @@
 # Call2Chat – Privacy Policy / Informativa privacy
 
-Last updated / Ultimo aggiornamento: 28 November 2026
+Last updated / Ultimo aggiornamento: 29 November 2026
 
 ## English
 
@@ -15,7 +15,7 @@ Call2Chat is developed by Gabbah Productions (Italy).
 - On dual-SIM phones, which SIM received the call (to reply with the app you chose for that number). This needs the "Phone" permission and is used only for this.
 - The photos, video and PDF you choose as attachments: they are copied inside the app and sent only when you tap Send.
 
-**Where the data is stored.** Only on your phone. Call2Chat has no server, has no account, does not upload, sell or share any data, and contains no advertising or analytics. It does not read your contacts or your call log, and it never blocks, records or listens to calls.
+**Where the data is stored.** Only on your phone. Call2Chat has no server, has no account, does not upload, sell or share any data, and contains no advertising or analytics. It does not read your contacts or your call log, and it never blocks, records or listens to calls. If Android backup is turned on, your messages, settings and attachments are included in your phone's own encrypted backup to your Google account, so they come back if you reinstall the app or change phone. You can also export them to a file you choose.
 
 **Third parties.** Messages are sent by you through WhatsApp, which is subject to its own privacy policy. Purchases of Call2Chat Pro are handled by Google Play; Call2Chat receives only the purchase confirmation.
 
@@ -36,7 +36,7 @@ Call2Chat è sviluppata da Gabbah Productions (Italia).
 - Sui telefoni con doppia SIM, su quale SIM è arrivata la chiamata (per rispondere con l'app scelta per quel numero). Serve il permesso "Telefono" ed è usato solo per questo.
 - Le foto, il video e il PDF che scegli come allegati: vengono copiati dentro l'app e inviati solo quando tocchi Invia.
 
-**Dove sono salvati.** Solo sul tuo telefono. Call2Chat non ha server né account, non invia, vende o condivide dati, e non contiene pubblicità né statistiche. Non legge la rubrica né il registro chiamate, e non blocca, registra o ascolta le chiamate.
+**Dove sono salvati.** Solo sul tuo telefono. Call2Chat non ha server né account, non invia, vende o condivide dati, e non contiene pubblicità né statistiche. Non legge la rubrica né il registro chiamate, e non blocca, registra o ascolta le chiamate. Se il backup di Android è attivo, messaggi, impostazioni e allegati sono inclusi nel backup cifrato del telefono sul tuo account Google, così tornano se reinstalli l'app o cambi telefono. Puoi anche esportarli in un file scelto da te.
 
 **Terze parti.** I messaggi li invii tu tramite WhatsApp, che ha la sua informativa privacy. Gli acquisti di Call2Chat Pro sono gestiti da Google Play; Call2Chat riceve solo la conferma dell'acquisto.
 
