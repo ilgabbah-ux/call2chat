@@ -54,15 +54,8 @@ class StoreShotsTest {
         (shadowOf(app.packageManager) as org.robolectric.shadows.ShadowApplicationPackageManager).setAutoRevokeWhitelisted(true)
         Health.Step.values().forEach { st -> p.setConfirmed(st.name, true) }
         p.theme = "dark"
-        val itL = lang == "it"
-        p.saveTemplates(listOf(
-            Template(if (itL) "Standard" else "Standard",
-                if (itL) "Ciao! Ho visto la tua chiamata, ora non posso rispondere.\nTi mando listino e foto qui sotto, ti richiamo entro le {ora+1}."
-                else "Hi! I saw your call but can't answer right now.\nHere are our prices and photos, I'll call you back by {time+1}."),
-            Template(if (itL) "Chiuso" else "Closed",
-                if (itL) "Siamo chiusi, riapriamo domani alle 9. Scrivici qui!" else "We're closed, back tomorrow at 9. Text us here!"),
-            Template(if (itL) "Riunione" else "Meeting", if (itL) "Sono in riunione, ti scrivo appena esco." else "In a meeting, I'll text you after.")
-        ))
+        val L = T.getValue(lang)
+        p.saveTemplates(listOf(Template("Standard", L[0]), Template(L[1], L[2]), Template(L[3], L[4])))
         // Statistiche di esempio sugli ultimi giorni
         val cal = java.util.Calendar.getInstance()
         val calls = listOf(6, 9, 4, 11, 8, 13, 10); val sent = listOf(5, 8, 4, 10, 7, 12, 10)
@@ -71,7 +64,7 @@ class StoreShotsTest {
             repeat(calls[6 - d]) { p.countCall(c) }
             repeat(sent[6 - d]) { p.countSent(c) }
         }
-        repeat(41) { p.countTemplate("Standard") }; repeat(14) { p.countTemplate(if (itL) "Chiuso" else "Closed") }
+        repeat(41) { p.countTemplate("Standard") }; repeat(14) { p.countTemplate(L[1]) }
         listOf("+393471234567", "+393389876543", "+390116543210").forEach { n -> p.addCall(n); p.markSent(n) }
         p.addCall("+393402223344")
         p.sentCount = 12
@@ -83,11 +76,11 @@ class StoreShotsTest {
             val file = File(dir, f); file.parentFile!!.mkdirs(); write(file)
             arr.put(org.json.JSONObject().put("k", k).put("f", f).put("n", file.name))
         }
-        val names = if (itL) listOf("Piscina", "Bungalow", "Spiaggia") else listOf("Pool", "Bungalow", "Beach")
+        val names = listOf(L[5], "Bungalow", L[6])
         listOf("piscina", "bungalow", "spiaggia").forEachIndexed { i, n ->
             add("photo", "photo_$i/${names[i]}.jpg") { it.writeBytes(File("/home/claude/shots/foto/$n.jpg").readBytes()) }
         }
-        add("pdf", "pdf_1/" + (if (itL) "Listino 2026.pdf" else "Price list 2026.pdf")) { it.writeText("%PDF-1.4") }
+        add("pdf", "pdf_1/" + L[7] + " 2026.pdf") { it.writeText("%PDF-1.4") }
         app.getSharedPreferences("call2chat", Context.MODE_PRIVATE).edit().putString("attachments", arr.toString()).commit()
         return app
     }
@@ -98,6 +91,9 @@ class StoreShotsTest {
         shadowOf(Looper.getMainLooper()).idle()
         save(act.window.decorView, name, 1080, 2340)
         save(act.window.decorView, name + "_full", 1080, 7000)
+        // Posizioni (nella schermata lunga) per inquadrare allo stesso modo in ogni lingua
+        fun y(id: Int): Int { val v = act.findViewById<View>(id) ?: return -1; val l = IntArray(2); v.getLocationInWindow(l); return l[1] }
+        File(out, name + "_pos.json").writeText(org.json.JSONObject().put("tabs", y(R.id.tabs)).put("att", y(R.id.attList)).toString())
     }
 
     private fun run(lang: String) {
@@ -121,4 +117,26 @@ class StoreShotsTest {
 
     @Test @Config(qualifiers = "+it") fun shotsIt() = run("it")
     @Test @Config(qualifiers = "+en") fun shotsEn() = run("en")
+    @Test @Config(qualifiers = "+es") fun shotsEs() = run("es")
+    @Test @Config(qualifiers = "+pt") fun shotsPt() = run("pt")
+    @Test @Config(qualifiers = "+fr") fun shotsFr() = run("fr")
+    @Test @Config(qualifiers = "+de") fun shotsDe() = run("de")
+
+    companion object {
+        // testo standard, nome/testo "chiuso", nome/testo "riunione", piscina, spiaggia, listino
+        val T = mapOf(
+            "it" to listOf("Ciao! Ho visto la tua chiamata, ora non posso rispondere.\nTi mando listino e foto qui sotto, ti richiamo entro le {ora+1}.",
+                "Chiuso", "Siamo chiusi, riapriamo domani alle 9. Scrivici qui!", "Riunione", "Sono in riunione, ti scrivo appena esco.", "Piscina", "Spiaggia", "Listino"),
+            "en" to listOf("Hi! I saw your call but can't answer right now.\nHere are our prices and photos, I'll call you back by {time+1}.",
+                "Closed", "We're closed, back tomorrow at 9. Text us here!", "Meeting", "In a meeting, I'll text you after.", "Pool", "Beach", "Price list"),
+            "es" to listOf("¡Hola! He visto tu llamada, ahora no puedo contestar.\nTe envío precios y fotos aquí abajo, te llamo antes de las {time+1}.",
+                "Cerrado", "Estamos cerrados, abrimos mañana a las 9. ¡Escríbenos aquí!", "Reunión", "Estoy en una reunión, te escribo al salir.", "Piscina", "Playa", "Precios"),
+            "pt" to listOf("Olá! Vi a sua chamada, agora não posso atender.\nEnvio preços e fotos aqui em baixo, ligo de volta até às {time+1}.",
+                "Fechado", "Estamos fechados, abrimos amanhã às 9. Escreva-nos aqui!", "Reunião", "Estou numa reunião, escrevo quando sair.", "Piscina", "Praia", "Preços"),
+            "fr" to listOf("Bonjour ! J'ai vu votre appel, je ne peux pas répondre.\nVoici nos tarifs et photos ci-dessous, je vous rappelle avant {time+1}.",
+                "Fermé", "Nous sommes fermés, réouverture demain à 9h. Écrivez-nous ici !", "Réunion", "Je suis en réunion, je vous écris en sortant.", "Piscine", "Plage", "Tarifs"),
+            "de" to listOf("Hallo! Ich habe deinen Anruf gesehen, kann gerade nicht rangehen.\nHier unten Preise und Fotos, ich rufe bis {time+1} zurück.",
+                "Geschlossen", "Wir haben geschlossen, morgen ab 9 Uhr wieder da. Schreib uns hier!", "Meeting", "Bin im Meeting, ich schreibe dir danach.", "Pool", "Strand", "Preisliste"),
+        )
+    }
 }

@@ -270,6 +270,38 @@ class Prefs(ctx: Context) {
         })
     }
 
+    // Ultima chiamata proposta, per la notifica "chiamata persa"
+    fun setPending(number: String, sim: Int) = p.edit().putString("pending_n", number)
+        .putInt("pending_s", sim).putLong("pending_t", System.currentTimeMillis()).apply()
+
+    /** Numero e SIM della chiamata in sospeso, se recente (3 minuti) e non ancora risposta con un messaggio */
+    fun takePending(now: Long = System.currentTimeMillis()): Pair<String, Int>? {
+        val n = p.getString("pending_n", null) ?: return null
+        val t = p.getLong("pending_t", 0L); val s = p.getInt("pending_s", -1)
+        p.edit().remove("pending_n").remove("pending_t").remove("pending_s").apply()
+        if (now - t > 180_000L) return null
+        if (history().firstOrNull { it.number == n }?.sent == true) return null
+        return n to s
+    }
+
+    /** Messaggi inviati in totale (anche da Pro): per la richiesta di recensione */
+    var totalSent: Int
+        get() = p.getInt("sent_total", sentCount)
+        set(v) = p.edit().putInt("sent_total", v).apply()
+
+    var reviewAsked: Boolean
+        get() = p.getBoolean("review_asked", false)
+        set(v) = p.edit().putBoolean("review_asked", v).apply()
+
+    /** Avviso "ti restano 10 messaggi": 0 = mai, 1 = da mostrare nell'app, 2 = già mostrato */
+    var lowWarn: Int
+        get() = p.getInt("low_warn", 0)
+        set(v) = p.edit().putInt("low_warn", v).apply()
+
+    var lastCallState: String
+        get() = p.getString("call_state", "IDLE") ?: "IDLE"
+        set(v) = p.edit().putString("call_state", v).apply()
+
     companion object {
         const val FREE_LIMIT = 100
         const val WA = "com.whatsapp"

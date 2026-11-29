@@ -108,7 +108,7 @@ class FeaturesTest {
             s.onActivity { a ->
                 assertTrue(a.findViewById<TextView>(R.id.healthTitle).text.isNotEmpty())
                 val row = a.findViewById<android.widget.LinearLayout>(R.id.tplRow)
-                row.getChildAt(row.childCount - 1).performClick()   // "+ Nuovo"
+                row.getChildAt(row.childCount - 2).performClick()   // "+ Nuovo"
                 assertEquals(5, Prefs(a).templates().size)
                 // tab Statistiche
                 (a.findViewById<android.widget.LinearLayout>(R.id.tabs).getChildAt(2)).performClick()

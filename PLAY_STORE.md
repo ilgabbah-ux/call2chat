@@ -1,10 +1,10 @@
 # Call2Chat: pubblicazione su Google Play
 
-Pacchetto: `com.gabbah.call2chat` · versione 1.9.4 (15) · Android 10 e successivi · target API 36
+Pacchetto: `com.gabbah.call2chat` · versione 1.9.5 (16) · Android 10 e successivi · target API 36
 
 ## File
-- `Call2Chat-1.9.4.aab`: da caricare nella Play Console.
-- `Call2Chat-1.9.4.apk`: per provarla sul tuo telefono prima di pubblicare.
+- `Call2Chat-1.9.5.aab`: da caricare nella Play Console.
+- `Call2Chat-1.9.5.apk`: per provarla sul tuo telefono prima di pubblicare.
 - `store/icona-play-512.png`: icona dell'app per la scheda dello Store (512×512, senza angoli arrotondati: li aggiunge Google).
 - `Call2Chat-upload-key.jks`: chiave di caricamento. Da conservare; la password è in Drive "Progetti Claude/Call2Chat/Call2Chat-chiave-password.properties". Con la firma delle app di Google Play, se si perde si può chiedere a Google di sostituirla.
 

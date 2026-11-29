@@ -27,10 +27,10 @@ object Core {
         // Ogni chiamata va nello storico; la notifica invece rispetta la pausa
         val seen = prefs.recentlySeen(number)
         prefs.addCall(number, sim)
-        if (!seen) { prefs.markNotified(number); notify(ctx, number, sim) }
+        if (!seen) { prefs.markNotified(number); prefs.setPending(number, sim); notify(ctx, number, sim) }
     }
 
-    fun notify(ctx: Context, number: String, sim: Int = -1) {
+    fun notify(ctx: Context, number: String, sim: Int = -1, missed: Boolean = false) {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) return
@@ -41,7 +41,7 @@ object Core {
 
         val b = NotificationCompat.Builder(ctx, App.CHANNEL_CALLS)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(ctx.getString(R.string.notif_title, pretty))
+            .setContentTitle(ctx.getString(if (missed) R.string.notif_missed_title else R.string.notif_title, pretty))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)

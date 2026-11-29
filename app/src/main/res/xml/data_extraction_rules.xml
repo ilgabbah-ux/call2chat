@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: impostazioni, contatore e allegati sopravvivono a reinstallazione e cambio telefono -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="call2chat.xml" />
+        <include domain="file" path="attach/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="call2chat.xml" />
+        <include domain="file" path="attach/" />
+    </device-transfer>
+</data-extraction-rules>

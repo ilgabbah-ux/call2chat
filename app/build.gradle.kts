@@ -19,8 +19,8 @@ android {
         applicationId = "com.gabbah.call2chat"
         minSdk = 29
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.9.4"
+        versionCode = 16
+        versionName = "1.9.5"
     }
 
     signingConfigs {
@@ -44,8 +44,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keyProps.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
         }
@@ -69,6 +69,7 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     implementation("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation("com.google.android.play:review-ktx:2.0.2")
     implementation("com.googlecode.libphonenumber:libphonenumber:9.0.16")
 }
 

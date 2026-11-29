@@ -57,6 +57,11 @@ class SendActivity : Activity() {
         if (ok) {
             prefs.templates().getOrNull(idx)?.let { prefs.countTemplate(it.name) }
             if (!prefs.isPro) prefs.sentCount = prefs.sentCount + 1
+            prefs.totalSent = prefs.totalSent + 1
+            if (!prefs.isPro && prefs.freeLeft <= 10 && prefs.freeLeft > 0 && prefs.lowWarn == 0) {
+                prefs.lowWarn = 1
+                Toast.makeText(this, getString(R.string.low_left_toast, prefs.freeLeft), Toast.LENGTH_LONG).show()
+            }
             prefs.markSent(number)
             prefs.countSent()
             if (steps.size > 1) NextBar.offer(this, steps.drop(1))

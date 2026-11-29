@@ -54,6 +54,18 @@ class MainActivity : AppCompatActivity() {
     private val updateLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     private var pendingKind = Attachments.Kind.PHOTO
+    private val exportFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) Toast.makeText(this, if (Backup.export(this, uri)) R.string.backup_done else R.string.backup_error, Toast.LENGTH_LONG).show()
+    }
+
+    private val importFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        if (Backup.import(this, uri)) {
+            Toast.makeText(this, R.string.backup_imported, Toast.LENGTH_LONG).show()
+            recreate()
+        } else Toast.makeText(this, R.string.backup_error, Toast.LENGTH_LONG).show()
+    }
+
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             if (!Attachments.add(this, pendingKind, uri)) Toast.makeText(this, R.string.att_error, Toast.LENGTH_LONG).show()
@@ -98,6 +110,45 @@ class MainActivity : AppCompatActivity() {
         refresh()
         billing.refreshPurchases()
         resumeUpdate()
+        maybeLowWarning()
+        maybeAskReview()
+    }
+
+    /** Una sola volta, quando restano 10 messaggi gratis */
+    private fun maybeLowWarning() {
+        if (prefs.lowWarn != 1 || prefs.isPro) return
+        prefs.lowWarn = 2
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.low_left_title)
+            .setMessage(R.string.low_left_text)
+            .setPositiveButton(billing.price?.let { getString(R.string.btn_pro_price, it) } ?: getString(R.string.btn_pro)) { _, _ -> buyPro() }
+            .setNegativeButton(R.string.later, null)
+            .show()
+    }
+
+    /** Recensione dentro l'app dopo 10 messaggi inviati, chiesta una volta sola (Google decide se mostrarla) */
+    private fun maybeAskReview() {
+        if (prefs.reviewAsked || prefs.totalSent < 10 || BuildConfig.FLAVOR != "play") return
+        prefs.reviewAsked = true
+        val mgr = com.google.android.play.core.review.ReviewManagerFactory.create(this)
+        mgr.requestReviewFlow().addOnSuccessListener { info -> mgr.launchReviewFlow(this, info) }
+    }
+
+    /** Messaggi pronti per categoria: si aggiunge una copia da modificare */
+    private fun pickReadyMade() {
+        val cats = listOf(
+            R.string.cat_camping to R.string.cat_camping_text, R.string.cat_bnb to R.string.cat_bnb_text,
+            R.string.cat_plumber to R.string.cat_plumber_text, R.string.cat_shop to R.string.cat_shop_text,
+            R.string.cat_estate to R.string.cat_estate_text)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.tpl_gallery_title)
+            .setItems(cats.map { getString(it.first) }.toTypedArray()) { _, i ->
+                prefs.saveTemplates(prefs.templates() + Template(getString(cats[i].first), getString(cats[i].second)))
+                editing = prefs.templates().size - 1
+                buildTemplatePills(); loadEditing()
+                Toast.makeText(this, R.string.tpl_added, Toast.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     override fun onDestroy() { billing.end(); super.onDestroy() }
@@ -145,6 +196,8 @@ class MainActivity : AppCompatActivity() {
         b.enabled.setOnCheckedChangeListener { _, on -> prefs.enabled = on; refreshHealth() }
         b.healthAction.setOnClickListener { openSetup() }
         b.btnSetup.setOnClickListener { openSetup() }
+        b.btnExport.setOnClickListener { exportFile.launch("Call2Chat-backup.json") }
+        b.btnImport.setOnClickListener { importFile.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }
 
         // Tema
         b.themeGroup.check(when (prefs.theme) { "light" -> R.id.themeLight; "auto" -> R.id.themeAuto; else -> R.id.themeDark })
@@ -311,7 +364,9 @@ class MainActivity : AppCompatActivity() {
             editing = prefs.templates().size - 1
             buildTemplatePills(); loadEditing()
             b.message.requestFocus()
-        }.apply { setTextColor(color(R.color.brand_text)) }, LinearLayout.LayoutParams(-2, dp(40)))
+        }.apply { setTextColor(color(R.color.brand_text)) }, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(8) })
+        b.tplRow.addView(pill("✨  " + getString(R.string.tpl_gallery), false, false) { pickReadyMade() }
+            .apply { setTextColor(color(R.color.brand_text)) }, LinearLayout.LayoutParams(-2, dp(40)))
     }
 
     private fun loadEditing() {
