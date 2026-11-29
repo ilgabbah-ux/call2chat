@@ -206,4 +206,8 @@
     <string name="backup_done">Definições guardadas</string>
     <string name="backup_imported">Definições importadas</string>
     <string name="backup_error">Não é possível ler este ficheiro</string>
+    <string name="notif_snooze">Daqui a 10 min</string>
+    <string name="wear_send">Enviar: %1$s</string>
+    <string name="channel_missed_name">Chamadas perdidas</string>
+    <string name="channel_missed_desc">Lembrete para enviar a mensagem a quem não atendeu</string>
 </resources>

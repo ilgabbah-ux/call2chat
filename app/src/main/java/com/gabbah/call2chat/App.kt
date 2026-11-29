@@ -13,10 +13,22 @@ class App : Application() {
             getString(R.string.channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply { description = getString(R.string.channel_desc) }
-        getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+        // Chiamate perse: vibrazione diversa (due colpi lunghi) per riconoscerle anche dall'orologio
+        val missed = NotificationChannel(
+            CHANNEL_MISSED,
+            getString(R.string.channel_missed_name),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = getString(R.string.channel_missed_desc)
+            enableVibration(true)
+            vibrationPattern = MISSED_VIBRATION
+        }
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(ch, missed))
     }
 
     companion object {
         const val CHANNEL_CALLS = "unknown_calls"
+        const val CHANNEL_MISSED = "missed_calls"
+        val MISSED_VIBRATION = longArrayOf(0, 600, 250, 600)
     }
 }

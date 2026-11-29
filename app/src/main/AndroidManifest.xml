@@ -75,6 +75,11 @@
             </intent-filter>
         </service>
 
+        <!-- "Ricordamelo tra 10 minuti" dalla notifica (anche dallo smartwatch) -->
+        <receiver
+            android:name=".Snooze"
+            android:exported="false" />
+
         <!-- Stato della chiamata: per la notifica "chiamata persa" -->
         <receiver
             android:name=".PhoneStateReceiver"

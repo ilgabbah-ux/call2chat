@@ -205,4 +205,8 @@
     <string name="backup_done">设置已保存</string>
     <string name="backup_imported">设置已导入</string>
     <string name="backup_error">无法读取此文件</string>
+    <string name="notif_snooze">10分钟后</string>
+    <string name="wear_send">发送：%1$s</string>
+    <string name="channel_missed_name">未接来电</string>
+    <string name="channel_missed_desc">提醒你给未接来电发送消息</string>
 </resources>

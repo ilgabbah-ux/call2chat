@@ -39,7 +39,7 @@ object Core {
         val pretty = Numbers.pretty(number)
         val pi = sendIntent(ctx, number, null, sim)
 
-        val b = NotificationCompat.Builder(ctx, App.CHANNEL_CALLS)
+        val b = NotificationCompat.Builder(ctx, if (missed) App.CHANNEL_MISSED else App.CHANNEL_CALLS)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(ctx.getString(if (missed) R.string.notif_missed_title else R.string.notif_title, pretty))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -56,6 +56,16 @@ object Core {
             prefs.templates().withIndex().filter { it.index != auto }.take(2).forEach { (i, t) ->
                 b.addAction(R.drawable.ic_send, t.name, sendIntent(ctx, number, i, sim))
             }
+            // Smartwatch: un pulsante per ogni messaggio pronto + "Ricordamelo tra 10 minuti"
+            val wear = NotificationCompat.WearableExtender()
+            prefs.templates().withIndex().sortedBy { if (it.index == auto) -1 else it.index }.take(6).forEach { (i, t) ->
+                wear.addAction(NotificationCompat.Action.Builder(R.drawable.ic_send,
+                    ctx.getString(R.string.wear_send, t.name), sendIntent(ctx, number, i, sim)).build())
+            }
+            wear.addAction(NotificationCompat.Action.Builder(R.drawable.ic_notify,
+                ctx.getString(R.string.notif_snooze), Snooze.intent(ctx, number, sim, missed)).build())
+            b.extend(wear)
+            b.addAction(R.drawable.ic_notify, ctx.getString(R.string.notif_snooze), Snooze.intent(ctx, number, sim, missed))
         } else {
             b.setContentText(ctx.getString(R.string.notif_limit))
         }

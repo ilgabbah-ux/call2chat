@@ -206,4 +206,8 @@
     <string name="backup_done">Réglages enregistrés</string>
     <string name="backup_imported">Réglages importés</string>
     <string name="backup_error">Impossible de lire ce fichier</string>
+    <string name="notif_snooze">Dans 10 min</string>
+    <string name="wear_send">Envoyer : %1$s</string>
+    <string name="channel_missed_name">Appels manqués</string>
+    <string name="channel_missed_desc">Rappel pour envoyer votre message aux appels manqués</string>
 </resources>

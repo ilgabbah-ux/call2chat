@@ -213,4 +213,8 @@
     <string name="backup_done">Impostazioni salvate</string>
     <string name="backup_imported">Impostazioni importate</string>
     <string name="backup_error">Questo file non si può leggere</string>
+    <string name="notif_snooze">Tra 10 min</string>
+    <string name="wear_send">Invia: %1$s</string>
+    <string name="channel_missed_name">Chiamate perse</string>
+    <string name="channel_missed_desc">Promemoria per mandare il messaggio a chi non hai risposto</string>
 </resources>

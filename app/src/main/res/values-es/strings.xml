@@ -206,4 +206,8 @@
     <string name="backup_done">Ajustes guardados</string>
     <string name="backup_imported">Ajustes importados</string>
     <string name="backup_error">No se puede leer este archivo</string>
+    <string name="notif_snooze">En 10 min</string>
+    <string name="wear_send">Enviar: %1$s</string>
+    <string name="channel_missed_name">Llamadas perdidas</string>
+    <string name="channel_missed_desc">Recordatorio para enviar tu mensaje a quien no contestaste</string>
 </resources>

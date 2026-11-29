@@ -214,4 +214,8 @@
     <string name="backup_done">Settings saved</string>
     <string name="backup_imported">Settings imported</string>
     <string name="backup_error">This file can\'t be read</string>
+    <string name="notif_snooze">In 10 min</string>
+    <string name="wear_send">Send: %1$s</string>
+    <string name="channel_missed_name">Missed calls</string>
+    <string name="channel_missed_desc">Reminder to send your message to callers you missed</string>
 </resources>
