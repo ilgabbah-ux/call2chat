@@ -19,8 +19,8 @@ android {
         applicationId = "com.gabbah.call2chat"
         minSdk = 29
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.9.6"
+        versionCode = 18
+        versionName = "1.9.7"
     }
 
     signingConfigs {
@@ -80,4 +80,4 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation("androidx.test:core:1.7.0")
 }
-tasks.withType<Test>().configureEach { setForkEvery(1); systemProperty("robolectric.offline", "true"); systemProperty("robolectric.dependency.dir", "/root/robolectric-jars") }
+tasks.withType<Test>().configureEach { setForkEvery(1); maxHeapSize = "3g"; systemProperty("robolectric.offline", "true"); systemProperty("robolectric.dependency.dir", "/root/robolectric-jars") }

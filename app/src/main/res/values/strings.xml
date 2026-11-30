@@ -181,6 +181,9 @@
         <item>{day}</item>
         <item>{tomorrow}</item>
         <item>{date}</item>
+        <item>{maps}</item>
+        <item>{reviews}</item>
+        <item>{site}</item>
     </string-array>
     <string name="theme_title">Theme</string>
     <string name="theme_dark">Dark</string>
@@ -218,4 +221,48 @@
     <string name="wear_send">Send: %1$s</string>
     <string name="channel_missed_name">Missed calls</string>
     <string name="channel_missed_desc">Reminder to send your message to callers you missed</string>
+    <string name="vac_title">Holiday mode</string>
+    <string name="vac_desc">From… to…: a dedicated message goes out, then it switches off by itself.</string>
+    <string name="vac_from">From %1$s</string>
+    <string name="vac_to">To %1$s</string>
+    <string name="vac_pick">Message during holidays</string>
+    <string name="vac_active">On now: callers get the holiday message</string>
+    <string name="vac_waiting">Scheduled: it starts on the first day</string>
+    <string name="foreign_title">Foreign numbers</string>
+    <string name="foreign_desc">If the caller has a foreign prefix (e.g. +44, +49), send a message in another language.</string>
+    <string name="foreign_pick">Message for foreign numbers</string>
+    <string name="links_title">Your business links</string>
+    <string name="links_desc">Use them in messages with {maps}, {reviews} and {site}.</string>
+    <string name="link_maps_hint">Google Maps location link</string>
+    <string name="link_reviews_hint">Google reviews link</string>
+    <string name="link_site_hint">Website or booking link</string>
+    <string name="peak_title">Peak times</string>
+    <string name="peak_empty">Not enough calls yet</string>
+    <string name="peak_value">Most calls: %1$s, %2$s</string>
+    <string name="callback_none">Nobody left to call back</string>
+    <string name="csv_export">Export CSV</string>
+    <string name="csv_done">List saved</string>
+    <string name="csv_header">Number;Date;Time;Message sent;Called back;SIM</string>
+    <string name="csv_yes">yes</string>
+    <string name="csv_no">no</string>
+    <string name="history_called">called back</string>
+    <string name="history_mark_called">Mark as called back</string>
+    <string name="history_marked">Marked as called back</string>
+    <string name="history_unmarked">Moved back to call back</string>
+    <string name="status_on_short">On</string>
+    <string name="status_off_short">Paused</string>
+    <string name="widget_sent_today">%1$d sent today</string>
+    <string name="widget_toggle">On / Off</string>
+    <string name="widget_desc">Status and messages sent today</string>
+    <string name="channel_remind_name">To call back</string>
+    <string name="channel_remind_desc">Reminder for unknown callers you haven\'t answered</string>
+    <string name="cat_intl">Foreign (English)</string>
+    <string name="cat_intl_text">Hi! Thanks for calling. I can\'t answer right now: write me here on WhatsApp and I\'ll reply as soon as possible. {site}</string>
+    <string name="cat_holiday">Holidays</string>
+    <string name="cat_holiday_text">Hi! We\'re on holiday and back soon. Write me here and I\'ll reply as soon as we\'re back. {site}</string>
+    <plurals name="callback_count">
+        <item quantity="one">%d person to call back</item>
+        <item quantity="other">%d people to call back</item>
+    </plurals>
+    <string name="msg_use">Message: %1$s</string>
 </resources>

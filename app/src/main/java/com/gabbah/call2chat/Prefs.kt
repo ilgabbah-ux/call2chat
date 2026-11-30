@@ -13,7 +13,7 @@ class Prefs(ctx: Context) {
 
     var enabled: Boolean
         get() = p.getBoolean("enabled", true)
-        set(v) = p.edit().putBoolean("enabled", v).apply()
+        set(v) { p.edit().putBoolean("enabled", v).commit(); Status.refresh(app) }
 
     // ---- Messaggi pronti ----
 
@@ -74,18 +74,97 @@ class Prefs(ctx: Context) {
 
     fun schedule() = Schedule(offEnabled, workStart, workEnd, weekendOff, offIndex)
 
-    /** Indice del messaggio da usare adesso, secondo l'orario */
-    fun autoIndex(now: Calendar = Calendar.getInstance()): Int {
-        val n = templates().size
-        return (if (schedule().isOffHours(now)) offIndex else defaultIndex).coerceIn(0, n - 1)
+    /** Perché è stato scelto il messaggio automatico */
+    enum class Reason { DEFAULT, OFF_HOURS, FOREIGN, VACATION }
+
+    fun autoReason(now: Calendar = Calendar.getInstance(), number: String? = null): Reason = when {
+        vacationActive(now) -> Reason.VACATION
+        foreignEnabled && number != null && isForeign(number) -> Reason.FOREIGN
+        schedule().isOffHours(now) -> Reason.OFF_HOURS
+        else -> Reason.DEFAULT
     }
 
-    /** Testo pronto da inviare (con le variabili già sostituite) */
-    fun messageFor(index: Int? = null, now: Calendar = Calendar.getInstance()): String {
-        val list = templates()
-        val i = (index ?: autoIndex(now)).coerceIn(0, list.size - 1)
-        return Vars.render(list[i].text, now)
+    /** Indice del messaggio da usare adesso: Ferie, poi numero estero, poi orario */
+    fun autoIndex(now: Calendar = Calendar.getInstance(), number: String? = null): Int {
+        val n = templates().size
+        return when (autoReason(now, number)) {
+            Reason.VACATION -> vacationIndex
+            Reason.FOREIGN -> foreignIndex
+            Reason.OFF_HOURS -> offIndex
+            Reason.DEFAULT -> defaultIndex
+        }.coerceIn(0, n - 1)
     }
+
+    fun links() = Vars.Links(linkMaps.trim(), linkReviews.trim(), linkSite.trim())
+
+    /** Testo pronto da inviare (con le variabili già sostituite) */
+    fun messageFor(index: Int? = null, now: Calendar = Calendar.getInstance(), number: String? = null): String {
+        val list = templates()
+        val i = (index ?: autoIndex(now, number)).coerceIn(0, list.size - 1)
+        return Vars.render(list[i].text, now, links = links())
+    }
+
+    // ---- Numeri esteri: messaggio in un'altra lingua ----
+
+    var foreignEnabled: Boolean
+        get() = p.getBoolean("foreign_on", false)
+        set(v) = p.edit().putBoolean("foreign_on", v).apply()
+
+    var foreignIndex: Int
+        get() = p.getInt("tpl_foreign", 0)
+        set(v) = p.edit().putInt("tpl_foreign", v).apply()
+
+    /** true se il prefisso del numero è di un altro Paese rispetto al telefono */
+    fun isForeign(number: String, region: String = Numbers.region(app)): Boolean = try {
+        val util = com.google.i18n.phonenumbers.PhoneNumberUtil.getInstance()
+        util.parse("+" + Numbers.digits(number), null).countryCode != util.getCountryCodeForRegion(region)
+    } catch (e: Exception) { false }
+
+    // ---- Ferie: dal... al..., poi si spegne da sola ----
+
+    var vacationOn: Boolean
+        get() = p.getBoolean("vac_on", false)
+        set(v) = p.edit().putBoolean("vac_on", v).apply()
+
+    /** Inizio e fine (millisecondi; la fine è inclusa fino a mezzanotte) */
+    var vacationStart: Long
+        get() = p.getLong("vac_start", 0L)
+        set(v) = p.edit().putLong("vac_start", v).apply()
+
+    var vacationEnd: Long
+        get() = p.getLong("vac_end", 0L)
+        set(v) = p.edit().putLong("vac_end", v).apply()
+
+    var vacationIndex: Int
+        get() = p.getInt("tpl_vac", 0)
+        set(v) = p.edit().putInt("tpl_vac", v).apply()
+
+    fun vacationActive(now: Calendar = Calendar.getInstance()): Boolean {
+        if (!vacationOn) return false
+        val t = now.timeInMillis
+        val endOfDay = Calendar.getInstance().apply {
+            timeInMillis = vacationEnd; set(Calendar.HOUR_OF_DAY, 23); set(Calendar.MINUTE, 59); set(Calendar.SECOND, 59)
+        }.timeInMillis
+        if (t > endOfDay) { vacationOn = false; return false }   // finite: si spegne da sola
+        val startOfDay = Calendar.getInstance().apply {
+            timeInMillis = vacationStart; set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0)
+        }.timeInMillis
+        return t >= startOfDay
+    }
+
+    // ---- Link dell'attività per le variabili ----
+
+    var linkMaps: String
+        get() = p.getString("link_maps", "") ?: ""
+        set(v) = p.edit().putString("link_maps", v).apply()
+
+    var linkReviews: String
+        get() = p.getString("link_reviews", "") ?: ""
+        set(v) = p.edit().putString("link_reviews", v).apply()
+
+    var linkSite: String
+        get() = p.getString("link_site", "") ?: ""
+        set(v) = p.edit().putString("link_site", v).apply()
 
     /** Il testo del messaggio automatico di adesso */
     val message: String get() = messageFor()
@@ -126,8 +205,20 @@ class Prefs(ctx: Context) {
             .putInt("stat_$field", p.getInt("stat_$field", 0) + 1).apply()
     }
 
-    fun countCall(now: Calendar = Calendar.getInstance()) = bump("c", now)
-    fun countSent(now: Calendar = Calendar.getInstance()) = bump("s", now)
+    fun countCall(now: Calendar = Calendar.getInstance()) {
+        bump("c", now)
+        // Orari di punta: chiamate per ora del giorno e per giorno della settimana
+        val h = JSONArray(p.getString("by_hour", null) ?: JSONArray(IntArray(24).toList()).toString())
+        val w = JSONArray(p.getString("by_wday", null) ?: JSONArray(IntArray(7).toList()).toString())
+        val hi = now.get(Calendar.HOUR_OF_DAY); val wi = now.get(Calendar.DAY_OF_WEEK) - 1
+        h.put(hi, h.optInt(hi) + 1); w.put(wi, w.optInt(wi) + 1)
+        p.edit().putString("by_hour", h.toString()).putString("by_wday", w.toString()).apply()
+    }
+
+    /** Chiamate per ora (24 valori) e per giorno della settimana (7 valori, da domenica) */
+    fun byHour(): IntArray = JSONArray(p.getString("by_hour", null) ?: "[]").let { a -> IntArray(24) { a.optInt(it) } }
+    fun byWeekday(): IntArray = JSONArray(p.getString("by_wday", null) ?: "[]").let { a -> IntArray(7) { a.optInt(it) } }
+    fun countSent(now: Calendar = Calendar.getInstance()) { bump("s", now); Status.refresh(app) }
 
     fun stats(now: Calendar = Calendar.getInstance()): Stats {
         val o = JSONObject(p.getString("stats", "{}"))
@@ -223,20 +314,20 @@ class Prefs(ctx: Context) {
 
     // ---- Storico delle ultime chiamate (max 30) ----
 
-    data class Entry(val number: String, val time: Long, val sent: Boolean, val sim: Int = -1)
+    data class Entry(val number: String, val time: Long, val sent: Boolean, val sim: Int = -1, val calledBack: Boolean = false)
 
     fun history(): List<Entry> {
         val arr = JSONArray(p.getString("history", "[]"))
         return (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
-            Entry(o.getString("n"), o.getLong("t"), o.optBoolean("s"), o.optInt("m", -1))
+            Entry(o.getString("n"), o.getLong("t"), o.optBoolean("s"), o.optInt("m", -1), o.optBoolean("r"))
         }
     }
 
     private fun saveHistory(list: List<Entry>) {
         val arr = JSONArray()
-        list.take(30).forEach {
-            arr.put(JSONObject().put("n", it.number).put("t", it.time).put("s", it.sent).put("m", it.sim))
+        list.take(HISTORY_MAX).forEach {
+            arr.put(JSONObject().put("n", it.number).put("t", it.time).put("s", it.sent).put("m", it.sim).put("r", it.calledBack))
         }
         p.edit().putString("history", arr.toString()).apply()
     }
@@ -259,9 +350,22 @@ class Prefs(ctx: Context) {
     fun unregisterListener(l: SharedPreferences.OnSharedPreferenceChangeListener) =
         p.unregisterOnSharedPreferenceChangeListener(l)
 
+    @androidx.annotation.VisibleForTesting
+    internal fun saveHistoryForTest(list: List<Entry>) = saveHistory(list)
+
     fun addCall(number: String, sim: Int = -1) {
         saveHistory(listOf(Entry(number, System.currentTimeMillis(), false, sim)) + history())
     }
+
+    /** Segna (o toglie) "richiamato" su una chiamata dello storico */
+    fun setCalledBack(number: String, time: Long, v: Boolean) {
+        saveHistory(history().map { if (it.number == number && it.time == time) it.copy(calledBack = v) else it })
+    }
+
+    /** Chiamate a cui non hai risposto né con un messaggio né richiamando (ultimi giorni) */
+    fun toCallBack(now: Long = System.currentTimeMillis(), days: Int = 3): List<Entry> =
+        history().filter { !it.sent && !it.calledBack && now - it.time < days * 86_400_000L }
+            .distinctBy { it.number }
 
     fun markSent(number: String) {
         var done = false
@@ -304,6 +408,7 @@ class Prefs(ctx: Context) {
 
     companion object {
         const val FREE_LIMIT = 100
+        const val HISTORY_MAX = 200
         const val WA = "com.whatsapp"
         const val WA_BUSINESS = "com.whatsapp.w4b"
     }

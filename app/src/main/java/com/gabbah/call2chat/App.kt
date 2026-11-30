@@ -23,12 +23,18 @@ class App : Application() {
             enableVibration(true)
             vibrationPattern = MISSED_VIBRATION
         }
-        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(ch, missed))
+        val remind = NotificationChannel(
+            CHANNEL_REMIND,
+            getString(R.string.channel_remind_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply { description = getString(R.string.channel_remind_desc) }
+        getSystemService(NotificationManager::class.java).createNotificationChannels(listOf(ch, missed, remind))
     }
 
     companion object {
         const val CHANNEL_CALLS = "unknown_calls"
         const val CHANNEL_MISSED = "missed_calls"
+        const val CHANNEL_REMIND = "call_back"
         val MISSED_VIBRATION = longArrayOf(0, 600, 250, 600)
     }
 }

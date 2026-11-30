@@ -43,7 +43,7 @@ class SendActivity : Activity() {
         }
 
         val tpl = if (intent.hasExtra(EXTRA_TEMPLATE)) intent.getIntExtra(EXTRA_TEMPLATE, 0) else null
-        val idx = tpl ?: prefs.autoIndex()
+        val idx = tpl ?: prefs.autoIndex(number = number)
         val sim = intent.getIntExtra(EXTRA_SIM, -1)
         val channel = prefs.channelFor(sim)
         val text = prefs.messageFor(idx)

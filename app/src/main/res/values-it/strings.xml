@@ -180,6 +180,9 @@
         <item>{giorno}</item>
         <item>{domani}</item>
         <item>{data}</item>
+        <item>{posizione}</item>
+        <item>{recensioni}</item>
+        <item>{sito}</item>
     </string-array>
     <string name="theme_title">Tema</string>
     <string name="theme_dark">Scuro</string>
@@ -217,4 +220,48 @@
     <string name="wear_send">Invia: %1$s</string>
     <string name="channel_missed_name">Chiamate perse</string>
     <string name="channel_missed_desc">Promemoria per mandare il messaggio a chi non hai risposto</string>
+    <string name="vac_title">Ferie</string>
+    <string name="vac_desc">Dal… al…: parte un messaggio dedicato, poi si spegne da sola.</string>
+    <string name="vac_from">Dal %1$s</string>
+    <string name="vac_to">Al %1$s</string>
+    <string name="vac_pick">Messaggio durante le ferie</string>
+    <string name="vac_active">Attiva ora: chi chiama riceve il messaggio delle ferie</string>
+    <string name="vac_waiting">Programmata: parte dal primo giorno</string>
+    <string name="foreign_title">Numeri esteri</string>
+    <string name="foreign_desc">Se chi chiama ha un prefisso straniero (es. +44, +49), manda un messaggio in un\'altra lingua.</string>
+    <string name="foreign_pick">Messaggio per i numeri esteri</string>
+    <string name="links_title">I link della tua attività</string>
+    <string name="links_desc">Usali nei messaggi con {posizione}, {recensioni} e {sito}.</string>
+    <string name="link_maps_hint">Link della posizione su Google Maps</string>
+    <string name="link_reviews_hint">Link per le recensioni Google</string>
+    <string name="link_site_hint">Sito o link per prenotare</string>
+    <string name="peak_title">Orari di punta</string>
+    <string name="peak_empty">Ancora poche chiamate</string>
+    <string name="peak_value">Più chiamate: %1$s, ore %2$s</string>
+    <string name="callback_none">Nessuno da richiamare</string>
+    <string name="csv_export">Esporta CSV</string>
+    <string name="csv_done">Elenco salvato</string>
+    <string name="csv_header">Numero;Data;Ora;Messaggio inviato;Richiamato;SIM</string>
+    <string name="csv_yes">sì</string>
+    <string name="csv_no">no</string>
+    <string name="history_called">richiamato</string>
+    <string name="history_mark_called">Segna come richiamato</string>
+    <string name="history_marked">Segnato come richiamato</string>
+    <string name="history_unmarked">Rimesso tra quelli da richiamare</string>
+    <string name="status_on_short">Attivo</string>
+    <string name="status_off_short">In pausa</string>
+    <string name="widget_sent_today">%1$d inviati oggi</string>
+    <string name="widget_toggle">On / Off</string>
+    <string name="widget_desc">Stato e messaggi inviati oggi</string>
+    <string name="channel_remind_name">Da richiamare</string>
+    <string name="channel_remind_desc">Promemoria per chi ti ha chiamato e non ha avuto risposta</string>
+    <string name="cat_intl">Estero (inglese)</string>
+    <string name="cat_intl_text">Hi! Thanks for calling. I can\'t answer right now: write me here on WhatsApp and I\'ll reply as soon as possible. {site}</string>
+    <string name="cat_holiday">Ferie</string>
+    <string name="cat_holiday_text">Ciao! Siamo in ferie e torniamo presto. Scrivimi qui e ti rispondo appena rientriamo. {sito}</string>
+    <plurals name="callback_count">
+        <item quantity="one">%d persona da richiamare</item>
+        <item quantity="other">%d persone da richiamare</item>
+    </plurals>
+    <string name="msg_use">Messaggio: %1$s</string>
 </resources>

@@ -33,6 +33,7 @@ import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.UpdateAvailability
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -50,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "history" || key == "sent" || key == "stats" || key == "pro")
             runOnUiThread { refreshHistory(); refreshPlan(); refreshStats(); refreshHealth() }
+        if (key == "enabled") runOnUiThread { if (b.enabled.isChecked != prefs.enabled) b.enabled.isChecked = prefs.enabled }
     }
     private val updateLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
@@ -64,6 +66,11 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.backup_imported, Toast.LENGTH_LONG).show()
             recreate()
         } else Toast.makeText(this, R.string.backup_error, Toast.LENGTH_LONG).show()
+    }
+
+    private val exportCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        if (uri != null) Toast.makeText(this,
+            if (Csv.export(this, uri)) R.string.csv_done else R.string.backup_error, Toast.LENGTH_LONG).show()
     }
 
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
@@ -139,7 +146,8 @@ class MainActivity : AppCompatActivity() {
         val cats = listOf(
             R.string.cat_camping to R.string.cat_camping_text, R.string.cat_bnb to R.string.cat_bnb_text,
             R.string.cat_plumber to R.string.cat_plumber_text, R.string.cat_shop to R.string.cat_shop_text,
-            R.string.cat_estate to R.string.cat_estate_text)
+            R.string.cat_estate to R.string.cat_estate_text, R.string.cat_holiday to R.string.cat_holiday_text,
+            R.string.cat_intl to R.string.cat_intl_text)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.tpl_gallery_title)
             .setItems(cats.map { getString(it.first) }.toTypedArray()) { _, i ->
@@ -273,6 +281,52 @@ class MainActivity : AppCompatActivity() {
                 }.show()
         }
 
+        // Ferie
+        b.vacOn.isChecked = prefs.vacationOn
+        b.vacOn.setOnCheckedChangeListener { _, on ->
+            if (on && prefs.vacationEnd < System.currentTimeMillis() - 86_400_000L) {
+                // prime ferie: da oggi a fra una settimana
+                prefs.vacationStart = System.currentTimeMillis()
+                prefs.vacationEnd = System.currentTimeMillis() + 7 * 86_400_000L
+            }
+            if (on && !prefs.isConfirmed("vac_tpl")) {
+                prefs.vacationIndex = ensureTemplate(R.string.cat_holiday, R.string.cat_holiday_text)
+                prefs.setConfirmed("vac_tpl", true)
+            }
+            prefs.vacationOn = on; refreshVacation(); refreshOff()
+        }
+        b.vacFrom.setOnClickListener { pickDate(prefs.vacationStart) { prefs.vacationStart = it
+            if (prefs.vacationEnd < it) prefs.vacationEnd = it
+            refreshVacation(); refreshOff() } }
+        b.vacTo.setOnClickListener { pickDate(prefs.vacationEnd) { prefs.vacationEnd = it
+            if (prefs.vacationStart > it) prefs.vacationStart = it
+            refreshVacation(); refreshOff() } }
+        b.vacTemplate.setOnClickListener { pickTemplate(R.string.vac_pick, prefs.vacationIndex) { prefs.vacationIndex = it; refreshVacation(); refreshOff() } }
+
+        // Numeri esteri
+        b.foreignOn.isChecked = prefs.foreignEnabled
+        b.foreignOn.setOnCheckedChangeListener { _, on ->
+            if (on && !prefs.isConfirmed("intl_tpl")) {
+                prefs.foreignIndex = ensureTemplate(R.string.cat_intl, R.string.cat_intl_text)
+                prefs.setConfirmed("intl_tpl", true)
+            }
+            prefs.foreignEnabled = on; refreshForeign()
+        }
+        b.foreignTemplate.setOnClickListener { pickTemplate(R.string.foreign_pick, prefs.foreignIndex) { prefs.foreignIndex = it; refreshForeign() } }
+
+        // Link dell'attività
+        b.linkMaps.setText(prefs.linkMaps)
+        b.linkMaps.doAfterTextChanged { t -> prefs.linkMaps = t?.toString().orEmpty(); refreshPreview() }
+        b.linkReviews.setText(prefs.linkReviews)
+        b.linkReviews.doAfterTextChanged { t -> prefs.linkReviews = t?.toString().orEmpty(); refreshPreview() }
+        b.linkSite.setText(prefs.linkSite)
+        b.linkSite.doAfterTextChanged { t -> prefs.linkSite = t?.toString().orEmpty(); refreshPreview() }
+
+        // Storico in CSV
+        b.btnExportCsv.setOnClickListener {
+            exportCsv.launch("Call2Chat-chiamate-" + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".csv")
+        }
+
         // Regole
         b.cooldown.setText(prefs.cooldownHours.toString())
         b.cooldown.doAfterTextChanged { t -> t?.toString()?.toIntOrNull()?.let { prefs.cooldownHours = it } }
@@ -295,6 +349,8 @@ class MainActivity : AppCompatActivity() {
         refreshAttachments()
         refreshHours()
         refreshOff()
+        refreshVacation()
+        refreshForeign()
         refreshPlan()
         refreshStats()
         refreshHistory()
@@ -390,7 +446,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPreview() {
         val txt = b.message.text?.toString().orEmpty()
-        b.renderPreview.text = Vars.render(txt).ifBlank { "…" }
+        b.renderPreview.text = Vars.render(txt, links = prefs.links()).ifBlank { "…" }
     }
 
     private fun deleteTemplate() {
@@ -531,6 +587,46 @@ class MainActivity : AppCompatActivity() {
         b.offNow.text = getString(R.string.off_now, list[prefs.autoIndex()].name)
     }
 
+    private fun refreshVacation() {
+        b.vacBox.visibility = if (prefs.vacationOn) View.VISIBLE else View.GONE
+        val df = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "d MMM"), Locale.getDefault())
+        b.vacFrom.text = getString(R.string.vac_from, df.format(Date(prefs.vacationStart)))
+        b.vacTo.text = getString(R.string.vac_to, df.format(Date(prefs.vacationEnd)))
+        val list = prefs.templates()
+        b.vacTemplate.text = getString(R.string.msg_use, list[prefs.vacationIndex.coerceIn(0, list.size - 1)].name)
+        b.vacStatus.text = getString(if (prefs.vacationActive()) R.string.vac_active else R.string.vac_waiting)
+    }
+
+    private fun refreshForeign() {
+        b.foreignBox.visibility = if (prefs.foreignEnabled) View.VISIBLE else View.GONE
+        val list = prefs.templates()
+        b.foreignTemplate.text = getString(R.string.msg_use, list[prefs.foreignIndex.coerceIn(0, list.size - 1)].name)
+    }
+
+    /** Indice del messaggio con quel nome; se non c'è lo crea dal modello pronto */
+    private fun ensureTemplate(name: Int, text: Int): Int {
+        val list = prefs.templates()
+        val i = list.indexOfFirst { it.name == getString(name) }
+        if (i >= 0) return i
+        prefs.saveTemplates(list + Template(getString(name), getString(text)))
+        buildTemplatePills()
+        return list.size
+    }
+
+    private fun pickTemplate(title: Int, current: Int, done: (Int) -> Unit) {
+        val names = prefs.templates().map { it.name }.toTypedArray()
+        MaterialAlertDialogBuilder(this).setTitle(title)
+            .setSingleChoiceItems(names, current.coerceIn(0, names.size - 1)) { d, i -> done(i); d.dismiss() }
+            .show()
+    }
+
+    private fun pickDate(current: Long, done: (Long) -> Unit) {
+        val c = Calendar.getInstance().apply { timeInMillis = if (current > 0) current else System.currentTimeMillis() }
+        android.app.DatePickerDialog(this, { _, y, m, d ->
+            done(Calendar.getInstance().apply { set(y, m, d, 12, 0, 0) }.timeInMillis)
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show()
+    }
+
     private fun refreshHours() {
         b.hoursRow.visibility = if (prefs.hoursEnabled) View.VISIBLE else View.GONE
         b.hoursStart.text = getString(R.string.hours_from, fmt(prefs.hoursStart))
@@ -559,6 +655,7 @@ class MainActivity : AppCompatActivity() {
         b.topCard.visibility = if (s.topTemplate != null) View.VISIBLE else View.GONE
         b.statTop.text = s.topTemplate?.let { getString(R.string.stats_top_value, it, s.topCount) }
 
+        refreshPeak()
         b.statBars.removeAllViews()
         val max = (s.days.maxOfOrNull { it.calls } ?: 0).coerceAtLeast(1)
         val h = dp(110)
@@ -588,7 +685,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Orari di punta: barre per ora e riepilogo del giorno/ora con più chiamate */
+    private fun refreshPeak() {
+        val hours = prefs.byHour(); val wd = prefs.byWeekday()
+        val total = hours.sum()
+        b.peakBars.removeAllViews()
+        if (total == 0) { b.peakText.setText(R.string.peak_empty); return }
+        val topH = hours.indices.maxByOrNull { hours[it] }!!
+        val topD = wd.indices.maxByOrNull { wd[it] }!!
+        val dayName = java.text.DateFormatSymbols.getInstance().weekdays[topD + 1]
+        b.peakText.text = getString(R.string.peak_value, dayName, "%02d-%02d".format(topH, (topH + 1) % 24))
+        val max = hours.maxOrNull()!!.coerceAtLeast(1)
+        val h = dp(80)
+        hours.forEachIndexed { i, n ->
+            b.peakBars.addView(View(this).apply {
+                background = round(color(if (i == topH) R.color.brand else R.color.bar_calls), 3)
+            }, LinearLayout.LayoutParams(0, (h * n / max).coerceAtLeast(dp(3)), 1f).apply { marginStart = dp(1); marginEnd = dp(1) })
+        }
+    }
+
     private fun refreshHistory() {
+        val pending = prefs.toCallBack()
+        b.callbackText.text = if (pending.isEmpty()) getString(R.string.callback_none)
+            else resources.getQuantityString(R.plurals.callback_count, pending.size, pending.size)
         val list = b.historyList
         list.removeAllViews()
         val items = prefs.history()
@@ -618,10 +737,27 @@ class MainActivity : AppCompatActivity() {
                 })
                 addView(TextView(this@MainActivity).apply {
                     text = DateUtils.getRelativeTimeSpanString(e.time).toString() +
-                        (if (e.sent) " · " + getString(R.string.history_sent) else "")
-                    setTextColor(color(if (e.sent) R.color.mint else R.color.text3)); textSize = 12f
+                        (if (e.sent) " · " + getString(R.string.history_sent) else "") +
+                        (if (e.calledBack) " · " + getString(R.string.history_called) else "")
+                    setTextColor(color(if (e.sent || e.calledBack) R.color.mint else R.color.text3)); textSize = 12f
                 })
             }, LinearLayout.LayoutParams(0, -2, 1f))
+            // Richiamato sì/no
+            row.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                setIconResource(if (e.calledBack) R.drawable.ic_check else R.drawable.ic_phone)
+                iconPadding = 0
+                minWidth = dp(44); minimumWidth = dp(44)
+                setPadding(dp(10), 0, dp(10), 0)
+                cornerRadius = dp(14)
+                contentDescription = getString(if (e.calledBack) R.string.history_called else R.string.history_mark_called)
+                strokeColor = ColorStateList.valueOf(color(R.color.outline))
+                iconTint = ColorStateList.valueOf(color(if (e.calledBack) R.color.mint else R.color.text2))
+                setOnClickListener {
+                    prefs.setCalledBack(e.number, e.time, !e.calledBack)
+                    Toast.makeText(this@MainActivity, if (e.calledBack) R.string.history_unmarked else R.string.history_marked, Toast.LENGTH_SHORT).show()
+                    refreshHistory()
+                }
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
             row.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 setText(R.string.history_send)
                 cornerRadius = dp(14)

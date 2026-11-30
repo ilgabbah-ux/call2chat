@@ -115,7 +115,7 @@ object Overlay {
         } else {
             // Scelta del messaggio: parte da quello automatico (secondo l'orario)
             val templates = prefs.templates()
-            var selected = prefs.autoIndex()
+            var selected = prefs.autoIndex(number = number)
             val preview = TextView(ctx).apply {
                 typeface = inter; textSize = 14f; setTextColor(col(R.color.bubble_text))
                 setLineSpacing(0f, 1.15f); maxLines = 4; ellipsize = TextUtils.TruncateAt.END

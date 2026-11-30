@@ -75,6 +75,34 @@
             </intent-filter>
         </service>
 
+        <!-- Pulsante rapido nella tendina -->
+        <service
+            android:name=".PauseTile"
+            android:exported="true"
+            android:icon="@drawable/ic_notify"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+        </service>
+
+        <!-- Widget per la schermata Home -->
+        <receiver
+            android:name=".StatusWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_status_info" />
+        </receiver>
+
+        <!-- Promemoria "da richiamare" -->
+        <receiver
+            android:name=".Recall"
+            android:exported="false" />
+
         <!-- "Ricordamelo tra 10 minuti" dalla notifica (anche dallo smartwatch) -->
         <receiver
             android:name=".Snooze"

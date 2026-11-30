@@ -1,6 +1,6 @@
 # Call2Chat – Privacy Policy / Informativa privacy
 
-Last updated / Ultimo aggiornamento: 29 November 2026
+Last updated / Ultimo aggiornamento: 30 November 2026
 
 ## English
 
@@ -11,7 +11,7 @@ Call2Chat is developed by Gabbah Productions (Italy).
 **Data the app uses.**
 - The phone number of incoming calls from numbers not in your contacts, provided by Android.
 - Your message text and your settings.
-- A list of the last 30 unknown numbers that called you, with date and time, so you can send the message later.
+- A list of the last 200 unknown numbers that called you, with date and time, whether you sent the message or called back, so you can reply later. You can export it to a CSV file you choose; it never leaves the phone otherwise.
 - On dual-SIM phones, which SIM received the call (to reply with the app you chose for that number). This needs the "Phone" permission and is used only for this.
 - The photos, video and PDF you choose as attachments: they are copied inside the app and sent only when you tap Send.
 
@@ -32,7 +32,7 @@ Call2Chat è sviluppata da Gabbah Productions (Italia).
 **Dati usati dall'app.**
 - Il numero delle chiamate in arrivo da numeri non in rubrica, fornito da Android.
 - Il testo del tuo messaggio e le tue impostazioni.
-- L'elenco degli ultimi 30 numeri sconosciuti che ti hanno chiamato, con data e ora, per poter mandare il messaggio anche dopo.
+- L'elenco degli ultimi 200 numeri sconosciuti che ti hanno chiamato, con data e ora, e se hai inviato il messaggio o richiamato, per poter rispondere anche dopo. Puoi esportarlo in un file CSV scelto da te; altrimenti non esce mai dal telefono.
 - Sui telefoni con doppia SIM, su quale SIM è arrivata la chiamata (per rispondere con l'app scelta per quel numero). Serve il permesso "Telefono" ed è usato solo per questo.
 - Le foto, il video e il PDF che scegli come allegati: vengono copiati dentro l'app e inviati solo quando tocchi Invia.
 

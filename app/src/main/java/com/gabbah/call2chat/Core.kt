@@ -27,6 +27,7 @@ object Core {
         // Ogni chiamata va nello storico; la notifica invece rispetta la pausa
         val seen = prefs.recentlySeen(number)
         prefs.addCall(number, sim)
+        Recall.schedule(ctx)
         if (!seen) { prefs.markNotified(number); prefs.setPending(number, sim); notify(ctx, number, sim) }
     }
 
@@ -49,10 +50,10 @@ object Core {
 
         if (prefs.canSend) {
             b.setContentText(ctx.getString(R.string.notif_text, ctx.getString(Channel.resolve(ctx, prefs.channelFor(sim)).label)))
-                .setStyle(NotificationCompat.BigTextStyle().bigText(prefs.message))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(prefs.messageFor(number = number)))
                 .addAction(R.drawable.ic_send, ctx.getString(R.string.notif_action), pi)
             // Altri messaggi pronti come pulsanti (al massimo due)
-            val auto = prefs.autoIndex()
+            val auto = prefs.autoIndex(number = number)
             prefs.templates().withIndex().filter { it.index != auto }.take(2).forEach { (i, t) ->
                 b.addAction(R.drawable.ic_send, t.name, sendIntent(ctx, number, i, sim))
             }
