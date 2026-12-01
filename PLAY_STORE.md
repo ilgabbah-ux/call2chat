@@ -1,6 +1,6 @@
 # Call2Chat: pubblicazione su Google Play
 
-Pacchetto: `com.gabbah.call2chat` · versione 1.9.8 (19) · Android 10 e successivi · target API 36
+Pacchetto: `com.gabbah.call2chat` · versione 1.9.8 (20) · Android 10 e successivi · target API 36
 
 ## File
 - `Call2Chat-1.9.8.aab`: da caricare nella Play Console.
@@ -50,7 +50,7 @@ Perfetta per negozi, artigiani, campeggi, B&B, agenti e professionisti: nessun c
 Call2Chat funziona con WhatsApp ma non è affiliata a WhatsApp o Meta.
 
 **Altre lingue (dalla 1.9.5):** inglese (en-US), spagnolo (es-ES), portoghese (pt-PT), francese (fr-FR), tedesco (de-DE).
-Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..5.png`, copertine `store/copertina_{lingua}.png`.
+Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..6.png`, copertine `store/copertina_{lingua}.png`.
 Rigenerare: `./gradlew testGithubDebugUnitTest --tests '*StoreShotsTest*'` (con la cartella /home/claude/shots) poi `python3 compose.py` e `python3 cover.py` in /home/claude/shots.
 
 ## Novità 1.9.8

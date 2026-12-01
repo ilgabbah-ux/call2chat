@@ -85,6 +85,15 @@ class StoreShotsTest {
         return app
     }
 
+    private val SIT = mapOf(
+        "it" to listOf("In riunione", "Ciao! Sono in riunione fino alle {fine}: ti richiamo appena finisco. Se è urgente scrivimi qui.", "Alla guida", "Ciao! Sto guidando: ti scrivo appena mi fermo. {attività}", "Ha richiamato", "Ho visto che hai richiamato! Sono ancora occupato, ma ti rispondo a brevissimo. Grazie della pazienza 🙏"),
+        "en" to listOf("In a meeting", "Hi! I'm in a meeting until {end}: I'll call you back right after. If it's urgent, text me here.", "Driving", "Hi! I'm driving right now: I'll write to you as soon as I stop. {business}", "Called again", "I saw you called again! I'm still busy, but I'll get back to you very soon. Thanks for your patience 🙏"),
+        "es" to listOf("En reunión", "¡Hola! Estoy en una reunión hasta las {end}: te llamo en cuanto termine. Si es urgente, escríbeme aquí.", "Conduciendo", "¡Hola! Estoy conduciendo: te escribo en cuanto pare. {business}", "Ha vuelto a llamar", "¡He visto que has vuelto a llamar! Sigo ocupado, pero te respondo muy pronto. Gracias por la paciencia 🙏"),
+        "pt" to listOf("Em reunião", "Olá! Estou numa reunião até às {end}: ligo-lhe logo a seguir. Se for urgente, escreva-me aqui.", "A conduzir", "Olá! Estou a conduzir: escrevo-lhe assim que parar. {business}", "Voltou a ligar", "Vi que voltou a ligar! Ainda estou ocupado, mas respondo muito em breve. Obrigado pela paciência 🙏"),
+        "fr" to listOf("En réunion", "Bonjour ! Je suis en réunion jusqu'à {end} : je vous rappelle juste après. Si c'est urgent, écrivez-moi ici.", "Au volant", "Bonjour ! Je conduis : je vous écris dès que je m'arrête. {business}", "A rappelé", "J'ai vu que vous avez rappelé ! Je suis encore occupé, mais je vous réponds très vite. Merci de votre patience 🙏"),
+        "de" to listOf("Im Termin", "Hallo! Ich bin bis {end} in einem Termin: Ich rufe dich gleich danach zurück. Wenn es dringend ist, schreib mir hier.", "Beim Fahren", "Hallo! Ich fahre gerade: Ich schreibe dir, sobald ich anhalte. {business}", "Erneut angerufen", "Ich habe gesehen, dass du nochmal angerufen hast! Ich bin noch beschäftigt, melde mich aber gleich. Danke für deine Geduld 🙏")
+    )
+
     private fun main(app: Application, tab: Int, name: String) {
         Prefs(app).lastTab = tab
         val act: Activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
@@ -93,7 +102,7 @@ class StoreShotsTest {
         save(act.window.decorView, name + "_full", 1080, 7000)
         // Posizioni (nella schermata lunga) per inquadrare allo stesso modo in ogni lingua
         fun y(id: Int): Int { val v = act.findViewById<View>(id) ?: return -1; val l = IntArray(2); v.getLocationInWindow(l); return l[1] }
-        File(out, name + "_pos.json").writeText(org.json.JSONObject().put("tabs", y(R.id.tabs)).put("att", y(R.id.attList)).toString())
+        File(out, name + "_pos.json").writeText(org.json.JSONObject().put("tabs", y(R.id.tabs)).put("att", y(R.id.attList)).put("meet", y(R.id.meetOn)).toString())
     }
 
     private fun run(lang: String) {
@@ -103,6 +112,18 @@ class StoreShotsTest {
         main(app, 2, "${lang}_statistiche")
         Prefs(app).offEnabled = true
         main(app, 1, "${lang}_orari")
+        // Situazioni 1.9.8: riunione, guida, chi richiama
+        val q = Prefs(app)
+        val L2 = SIT.getValue(lang)
+        q.saveTemplates(q.templates() + listOf(Template(L2[0], L2[1]), Template(L2[2], L2[3]), Template(L2[4], L2[5])))
+        q.meetingEnabled = true; q.meetingIndex = 3
+        q.drivingEnabled = true; q.drivingIndex = 4; q.carConnected = true
+        q.repeatEnabled = true; q.repeatIndex = 5
+        Meetings.override = { it + 45 * 60_000L }
+        main(app, 1, "${lang}_situazioni")
+        Meetings.override = null
+        q.meetingEnabled = false; q.drivingEnabled = false; q.repeatEnabled = false; q.carConnected = false
+        q.saveTemplates(q.templates().take(3))
         Prefs(app).offEnabled = false
         // Scheda durante la chiamata
         Core.onUnknownCall(app, "+393471234567")
