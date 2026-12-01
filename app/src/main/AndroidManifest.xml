@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Solo per capire su quale SIM arriva la chiamata (doppia SIM) -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Facoltativi, chiesti solo se attivi le funzioni: riunioni dal calendario e guida (auto in Bluetooth) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- Per sapere se WhatsApp / WhatsApp Business sono installati -->
     <queries>
@@ -96,6 +100,16 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_status_info" />
+        </receiver>
+
+        <!-- Guida: auto collegata in Bluetooth -->
+        <receiver
+            android:name=".Driving$Receiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
         </receiver>
 
         <!-- Promemoria "da richiamare" -->

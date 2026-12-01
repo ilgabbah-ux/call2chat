@@ -75,27 +75,97 @@ class Prefs(ctx: Context) {
     fun schedule() = Schedule(offEnabled, workStart, workEnd, weekendOff, offIndex)
 
     /** Perché è stato scelto il messaggio automatico */
-    enum class Reason { DEFAULT, OFF_HOURS, FOREIGN, VACATION }
+    enum class Reason { DEFAULT, OFF_HOURS, FOREIGN, REPEAT, MEETING, DRIVING, VACATION }
 
+    /** Ordine: Ferie, guida, riunione in calendario, chi richiama, numero estero, fuori orario, normale */
     fun autoReason(now: Calendar = Calendar.getInstance(), number: String? = null): Reason = when {
         vacationActive(now) -> Reason.VACATION
+        drivingEnabled && Driving.isDriving(app) -> Reason.DRIVING
+        meetingEnabled && Meetings.current(app, now.timeInMillis) != null -> Reason.MEETING
+        repeatEnabled && number != null && isRepeat(number, now.timeInMillis) -> Reason.REPEAT
         foreignEnabled && number != null && isForeign(number) -> Reason.FOREIGN
         schedule().isOffHours(now) -> Reason.OFF_HOURS
         else -> Reason.DEFAULT
     }
 
-    /** Indice del messaggio da usare adesso: Ferie, poi numero estero, poi orario */
+    /** Indice del messaggio da usare adesso */
     fun autoIndex(now: Calendar = Calendar.getInstance(), number: String? = null): Int {
         val n = templates().size
         return when (autoReason(now, number)) {
             Reason.VACATION -> vacationIndex
-            Reason.FOREIGN -> foreignIndex
+            Reason.DRIVING -> drivingIndex
+            Reason.MEETING -> meetingIndex
+            Reason.REPEAT -> repeatIndex
+            Reason.FOREIGN -> foreignIndexFor(number!!)
             Reason.OFF_HOURS -> offIndex
             Reason.DEFAULT -> defaultIndex
         }.coerceIn(0, n - 1)
     }
 
-    fun links() = Vars.Links(linkMaps.trim(), linkReviews.trim(), linkSite.trim())
+    fun links(now: Long = System.currentTimeMillis()): Vars.Links {
+        val end = if (meetingEnabled) Meetings.current(app, now)?.let {
+            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it))
+        } else null
+        return Vars.Links(linkMaps.trim(), linkReviews.trim(), linkSite.trim(), businessName.trim(), end ?: "")
+    }
+
+    var businessName: String
+        get() = p.getString("business", "") ?: ""
+        set(v) = p.edit().putString("business", v).apply()
+
+    // ---- Riunioni dal calendario ----
+    var meetingEnabled: Boolean
+        get() = p.getBoolean("meet_on", false)
+        set(v) = p.edit().putBoolean("meet_on", v).apply()
+    var meetingIndex: Int
+        get() = p.getInt("tpl_meet", 1)
+        set(v) = p.edit().putInt("tpl_meet", v).apply()
+
+    // ---- Guida (auto collegata) ----
+    var drivingEnabled: Boolean
+        get() = p.getBoolean("drive_on", false)
+        set(v) = p.edit().putBoolean("drive_on", v).apply()
+    var drivingIndex: Int
+        get() = p.getInt("tpl_drive", 0)
+        set(v) = p.edit().putInt("tpl_drive", v).apply()
+    /** Auto collegata in Bluetooth (aggiornato da Driving.Receiver) */
+    var carConnected: Boolean
+        get() = p.getBoolean("car_bt", false)
+        set(v) = p.edit().putBoolean("car_bt", v).apply()
+
+    // ---- Chi richiama ----
+    var repeatEnabled: Boolean
+        get() = p.getBoolean("repeat_on", false)
+        set(v) = p.edit().putBoolean("repeat_on", v).apply()
+    var repeatIndex: Int
+        get() = p.getInt("tpl_repeat", 0)
+        set(v) = p.edit().putInt("tpl_repeat", v).apply()
+
+    /** true se lo stesso numero ha già chiamato nelle ultime ore di pausa (o 24 h) */
+    fun isRepeat(number: String, now: Long = System.currentTimeMillis()): Boolean {
+        val win = (if (cooldownHours > 0) cooldownHours else 24) * 3_600_000L
+        return history().count { it.number == number && now - it.time < win } >= 2
+    }
+
+    // ---- Lingue per i numeri esteri: tedesco, francese, spagnolo (gli altri usano foreignIndex) ----
+    fun langIndex(lang: String): Int = p.getInt("tpl_lang_$lang", -1)
+    fun setLangIndex(lang: String, i: Int) = p.edit().putInt("tpl_lang_$lang", i).apply()
+
+    fun foreignIndexFor(number: String): Int =
+        Numbers.languageOf(number)?.let { langIndex(it) }?.takeIf { it >= 0 } ?: foreignIndex
+
+    // ---- Esclusioni: numeri non verificati (possibili falsi) ----
+    var skipUnverified: Boolean
+        get() = p.getBoolean("skip_unverified", true)
+        set(v) = p.edit().putBoolean("skip_unverified", v).apply()
+
+    // ---- Prova di Pro (7 giorni, una volta sola) ----
+    var trialUntil: Long
+        get() = p.getLong("trial_until", 0L)
+        set(v) = p.edit().putLong("trial_until", v).apply()
+    val trialUsed: Boolean get() = trialUntil > 0
+    val trialActive: Boolean get() = System.currentTimeMillis() < trialUntil
+    fun startTrial(days: Int = 7) { if (!trialUsed) trialUntil = System.currentTimeMillis() + days * 86_400_000L }
 
     /** Testo pronto da inviare (con le variabili già sostituite) */
     fun messageFor(index: Int? = null, now: Calendar = Calendar.getInstance(), number: String? = null): String {
@@ -298,7 +368,7 @@ class Prefs(ctx: Context) {
         set(v) = p.edit().putBoolean("pro", v).apply()
 
     val freeLeft: Int get() = (FREE_LIMIT - sentCount).coerceAtLeast(0)
-    val canSend: Boolean get() = isPro || sentCount < FREE_LIMIT
+    val canSend: Boolean get() = isPro || trialActive || sentCount < FREE_LIMIT
 
     fun isWithinHours(now: Calendar = Calendar.getInstance()): Boolean {
         if (!hoursEnabled) return true
@@ -308,9 +378,21 @@ class Prefs(ctx: Context) {
         return if (s == e) true else if (s < e) m in s until e else (m >= s || m < e)
     }
 
-    fun isExcluded(e164Digits: String): Boolean =
-        excluded.lines().map { Numbers.digits(it) }.filter { it.length >= 5 }
-            .any { e164Digits.endsWith(it) || it.endsWith(e164Digits) }
+    /** Numeri esclusi: uno per riga; con * finale vale come prefisso (es. "+39 02*" o "800*") */
+    fun isExcluded(e164Digits: String): Boolean = excluded.lines().map { it.trim() }.filter { it.isNotEmpty() }.any { line ->
+        val d = Numbers.digits(line)
+        if (line.endsWith("*")) {
+            if (d.length < 2) false
+            else if (line.startsWith("+") || line.startsWith("00")) e164Digits.startsWith(d.removePrefix("00"))
+            // prefisso nazionale senza +: confronto dopo il prefisso internazionale del numero
+            else e164Digits.drop(countryCodeLength(e164Digits)).startsWith(d.removePrefix("0")) || e164Digits.drop(countryCodeLength(e164Digits)).startsWith(d)
+        } else d.length >= 5 && (e164Digits.endsWith(d) || d.endsWith(e164Digits))
+    }
+
+    private fun countryCodeLength(e164Digits: String): Int = try {
+        val cc = com.google.i18n.phonenumbers.PhoneNumberUtil.getInstance().parse("+$e164Digits", null).countryCode
+        cc.toString().length
+    } catch (e: Exception) { 2 }
 
     // ---- Storico delle ultime chiamate (max 30) ----
 

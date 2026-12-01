@@ -28,7 +28,9 @@ object Core {
         val seen = prefs.recentlySeen(number)
         prefs.addCall(number, sim)
         Recall.schedule(ctx)
-        if (!seen) { prefs.markNotified(number); prefs.setPending(number, sim); notify(ctx, number, sim) }
+        // Chi richiama riceve il suo messaggio dedicato, anche dentro le ore di pausa
+        val repeat = seen && prefs.repeatEnabled && prefs.isRepeat(number)
+        if (!seen || repeat) { prefs.markNotified(number); prefs.setPending(number, sim); notify(ctx, number, sim) }
     }
 
     fun notify(ctx: Context, number: String, sim: Int = -1, missed: Boolean = false) {

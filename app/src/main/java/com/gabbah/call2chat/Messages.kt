@@ -11,16 +11,19 @@ object Vars {
     private val re = Regex("""\{(ora|time|giorno|day|data|date|domani|tomorrow)(\+(\d{1,2}))?\}""", RegexOption.IGNORE_CASE)
 
     /** Sostituisce {ora}, {ora+1}, {giorno}, {data}, {domani} (anche in inglese: {time}, {day}, {date}, {tomorrow}) */
-    private val linkRe = Regex("""\{(posizione|maps|location|mappa|recensioni|reviews|recensione|review|sito|site|web)\}""", RegexOption.IGNORE_CASE)
+    private val linkRe = Regex("""\{(posizione|maps|location|mappa|recensioni|reviews|recensione|review|sito|site|web|attività|attivita|business|fine|end)\}""", RegexOption.IGNORE_CASE)
 
     /** Link dell'attività: {posizione}/{maps}, {recensioni}/{reviews}, {sito}/{site} (vuoti se non impostati) */
-    data class Links(val maps: String = "", val reviews: String = "", val site: String = "")
+    data class Links(val maps: String = "", val reviews: String = "", val site: String = "",
+                     val business: String = "", val end: String = "")
 
     fun render(text: String, now: Calendar = Calendar.getInstance(), locale: Locale = Locale.getDefault(), links: Links = Links()): String =
         renderTime(linkRe.replace(text) { m ->
             when (m.groupValues[1].lowercase()) {
                 "posizione", "maps", "location", "mappa" -> links.maps
                 "recensioni", "reviews", "recensione", "review" -> links.reviews
+                "attività", "attivita", "business" -> links.business
+                "fine", "end" -> links.end
                 else -> links.site
             }
         }, now, locale)

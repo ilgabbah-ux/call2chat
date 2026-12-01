@@ -1,10 +1,10 @@
 # Call2Chat: pubblicazione su Google Play
 
-Pacchetto: `com.gabbah.call2chat` · versione 1.9.7 (18) · Android 10 e successivi · target API 36
+Pacchetto: `com.gabbah.call2chat` · versione 1.9.8 (19) · Android 10 e successivi · target API 36
 
 ## File
-- `Call2Chat-1.9.7.aab`: da caricare nella Play Console.
-- `Call2Chat-1.9.7.apk`: per provarla sul tuo telefono prima di pubblicare.
+- `Call2Chat-1.9.8.aab`: da caricare nella Play Console.
+- `Call2Chat-1.9.8.apk`: per provarla sul tuo telefono prima di pubblicare.
 - `store/icona-play-512.png`: icona dell'app per la scheda dello Store (512×512, senza angoli arrotondati: li aggiunge Google).
 - `Call2Chat-upload-key.jks`: chiave di caricamento. Da conservare; la password è in Drive "Progetti Claude/Call2Chat/Call2Chat-chiave-password.properties". Con la firma delle app di Google Play, se si perde si può chiedere a Google di sostituirla.
 
@@ -52,6 +52,16 @@ Call2Chat funziona con WhatsApp ma non è affiliata a WhatsApp o Meta.
 **Altre lingue (dalla 1.9.5):** inglese (en-US), spagnolo (es-ES), portoghese (pt-PT), francese (fr-FR), tedesco (de-DE).
 Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..5.png`, copertine `store/copertina_{lingua}.png`.
 Rigenerare: `./gradlew testGithubDebugUnitTest --tests '*StoreShotsTest*'` (con la cartella /home/claude/shots) poi `python3 compose.py` e `python3 cover.py` in /home/claude/shots.
+
+## Novità 1.9.8
+- Riunioni dal calendario: se c'è un impegno "occupato" in corso parte il messaggio "In riunione"; variabile {fine}/{end} con l'ora di fine (permesso Calendario).
+- Alla guida: Android Auto o autoradio Bluetooth collegata → messaggio "Alla guida" (permesso Dispositivi nelle vicinanze).
+- Chi richiama: secondo squillo dello stesso numero entro le ore di pausa → messaggio diverso.
+- Numeri esteri per lingua: tedesco, francese, spagnolo con messaggi dedicati; gli altri usano il messaggio estero.
+- Call center: esclusioni con prefisso (800*, +44*) e numeri segnalati come falsi da Android ignorati.
+- Variabile {attività}/{business} con il nome dell'attività.
+- Prova gratuita di Pro per 7 giorni (una volta sola), dal paywall.
+- Priorità: Ferie > Guida > Riunione > Richiamata > Estero > Fuori orario > Predefinito.
 
 ## Novità 1.9.7
 - Ferie: dal… al… con messaggio dedicato, si spegne da sola (alla prima accensione crea il messaggio "Ferie").

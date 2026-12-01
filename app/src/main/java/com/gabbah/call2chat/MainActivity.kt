@@ -73,6 +73,17 @@ class MainActivity : AppCompatActivity() {
             if (Csv.export(this, uri)) R.string.csv_done else R.string.backup_error, Toast.LENGTH_LONG).show()
     }
 
+    private var afterPerm: ((Boolean) -> Unit)? = null
+    private val permAsk = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        afterPerm?.invoke(ok); afterPerm = null
+    }
+
+    /** Chiede un permesso facoltativo e poi richiama done(true/false) */
+    private fun withPermission(perm: String, done: (Boolean) -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) { done(true); return }
+        afterPerm = done; permAsk.launch(perm)
+    }
+
     private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             if (!Attachments.add(this, pendingKind, uri)) Toast.makeText(this, R.string.att_error, Toast.LENGTH_LONG).show()
@@ -147,7 +158,9 @@ class MainActivity : AppCompatActivity() {
             R.string.cat_camping to R.string.cat_camping_text, R.string.cat_bnb to R.string.cat_bnb_text,
             R.string.cat_plumber to R.string.cat_plumber_text, R.string.cat_shop to R.string.cat_shop_text,
             R.string.cat_estate to R.string.cat_estate_text, R.string.cat_holiday to R.string.cat_holiday_text,
-            R.string.cat_intl to R.string.cat_intl_text)
+            R.string.cat_intl to R.string.cat_intl_text, R.string.cat_meeting to R.string.cat_meeting_text,
+            R.string.cat_driving to R.string.cat_driving_text, R.string.cat_repeat to R.string.cat_repeat_text,
+            R.string.cat_de to R.string.cat_de_text, R.string.cat_fr to R.string.cat_fr_text, R.string.cat_es to R.string.cat_es_text)
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.tpl_gallery_title)
             .setItems(cats.map { getString(it.first) }.toTypedArray()) { _, i ->
@@ -303,6 +316,52 @@ class MainActivity : AppCompatActivity() {
             refreshVacation(); refreshOff() } }
         b.vacTemplate.setOnClickListener { pickTemplate(R.string.vac_pick, prefs.vacationIndex) { prefs.vacationIndex = it; refreshVacation(); refreshOff() } }
 
+        // Riunioni dal calendario
+        b.meetOn.isChecked = prefs.meetingEnabled
+        b.meetOn.setOnCheckedChangeListener { v, on ->
+            if (!on) { prefs.meetingEnabled = false; refreshSituations(); return@setOnCheckedChangeListener }
+            withPermission(android.Manifest.permission.READ_CALENDAR) { ok ->
+                if (!ok) { v.isChecked = false; Toast.makeText(this, R.string.perm_needed, Toast.LENGTH_LONG).show(); return@withPermission }
+                if (!prefs.isConfirmed("meet_tpl")) { prefs.meetingIndex = ensureTemplate(R.string.cat_meeting, R.string.cat_meeting_text); prefs.setConfirmed("meet_tpl", true) }
+                prefs.meetingEnabled = true; refreshSituations()
+            }
+        }
+        b.meetTemplate.setOnClickListener { pickTemplate(R.string.meet_pick, prefs.meetingIndex) { prefs.meetingIndex = it; refreshSituations() } }
+
+        // Guida
+        b.driveOn.isChecked = prefs.drivingEnabled
+        b.driveOn.setOnCheckedChangeListener { v, on ->
+            if (!on) { prefs.drivingEnabled = false; refreshSituations(); return@setOnCheckedChangeListener }
+            val go = {
+                if (!prefs.isConfirmed("drive_tpl")) { prefs.drivingIndex = ensureTemplate(R.string.cat_driving, R.string.cat_driving_text); prefs.setConfirmed("drive_tpl", true) }
+                prefs.drivingEnabled = true; refreshSituations()
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 31) withPermission(android.Manifest.permission.BLUETOOTH_CONNECT) { ok ->
+                if (!ok) Toast.makeText(this, R.string.drive_no_bt, Toast.LENGTH_LONG).show()
+                go()
+            } else go()
+        }
+        b.driveTemplate.setOnClickListener { pickTemplate(R.string.drive_pick, prefs.drivingIndex) { prefs.drivingIndex = it; refreshSituations() } }
+
+        // Chi richiama
+        b.repeatOn.isChecked = prefs.repeatEnabled
+        b.repeatOn.setOnCheckedChangeListener { _, on ->
+            if (on && !prefs.isConfirmed("rep_tpl")) { prefs.repeatIndex = ensureTemplate(R.string.cat_repeat, R.string.cat_repeat_text); prefs.setConfirmed("rep_tpl", true) }
+            prefs.repeatEnabled = on; refreshSituations()
+        }
+        b.repeatTemplate.setOnClickListener { pickTemplate(R.string.repeat_pick, prefs.repeatIndex) { prefs.repeatIndex = it; refreshSituations() } }
+
+        // Lingue dei numeri esteri
+        listOf(Triple(b.langDe, "de", R.string.lang_de), Triple(b.langFr, "fr", R.string.lang_fr), Triple(b.langEs, "es", R.string.lang_es)).forEach { (btn, code, label) ->
+            btn.setOnClickListener { pickLanguage(code, label) }
+        }
+
+        // Nome dell'attività e numeri sospetti
+        b.businessName.setText(prefs.businessName)
+        b.businessName.doAfterTextChanged { t -> prefs.businessName = t?.toString().orEmpty(); refreshPreview() }
+        b.skipUnverified.isChecked = prefs.skipUnverified
+        b.skipUnverified.setOnCheckedChangeListener { _, on -> prefs.skipUnverified = on }
+
         // Numeri esteri
         b.foreignOn.isChecked = prefs.foreignEnabled
         b.foreignOn.setOnCheckedChangeListener { _, on ->
@@ -351,6 +410,7 @@ class MainActivity : AppCompatActivity() {
         refreshOff()
         refreshVacation()
         refreshForeign()
+        refreshSituations()
         refreshPlan()
         refreshStats()
         refreshHistory()
@@ -600,7 +660,41 @@ class MainActivity : AppCompatActivity() {
     private fun refreshForeign() {
         b.foreignBox.visibility = if (prefs.foreignEnabled) View.VISIBLE else View.GONE
         val list = prefs.templates()
-        b.foreignTemplate.text = getString(R.string.msg_use, list[prefs.foreignIndex.coerceIn(0, list.size - 1)].name)
+        b.foreignTemplate.text = getString(R.string.lang_other, list[prefs.foreignIndex.coerceIn(0, list.size - 1)].name)
+        listOf(Triple(b.langDe, "de", R.string.lang_de), Triple(b.langFr, "fr", R.string.lang_fr), Triple(b.langEs, "es", R.string.lang_es)).forEach { (btn, code, label) ->
+            val i = prefs.langIndex(code)
+            btn.text = getString(R.string.lang_row, getString(label), if (i in list.indices) list[i].name else getString(R.string.lang_same))
+        }
+    }
+
+    /** Messaggio per una lingua: uno esistente, "come gli altri" oppure il modello pronto in quella lingua */
+    private fun pickLanguage(code: String, label: Int) {
+        val list = prefs.templates()
+        val items = listOf(getString(R.string.lang_same), getString(R.string.lang_create, getString(label))) + list.map { it.name }
+        MaterialAlertDialogBuilder(this).setTitle(getString(R.string.lang_pick, getString(label)))
+            .setItems(items.toTypedArray()) { _, i ->
+                when (i) {
+                    0 -> prefs.setLangIndex(code, -1)
+                    1 -> {
+                        val (n, t) = when (code) { "de" -> R.string.cat_de to R.string.cat_de_text; "fr" -> R.string.cat_fr to R.string.cat_fr_text; else -> R.string.cat_es to R.string.cat_es_text }
+                        prefs.setLangIndex(code, ensureTemplate(n, t))
+                    }
+                    else -> prefs.setLangIndex(code, i - 2)
+                }
+                refreshForeign()
+            }.show()
+    }
+
+    private fun refreshSituations() {
+        val list = prefs.templates()
+        fun name(i: Int) = list[i.coerceIn(0, list.size - 1)].name
+        b.meetBox.visibility = if (prefs.meetingEnabled) View.VISIBLE else View.GONE
+        b.meetTemplate.text = getString(R.string.msg_use, name(prefs.meetingIndex))
+        b.driveBox.visibility = if (prefs.drivingEnabled) View.VISIBLE else View.GONE
+        b.driveTemplate.text = getString(R.string.msg_use, name(prefs.drivingIndex))
+        b.driveStatus.text = getString(if (Driving.isDriving(this)) R.string.drive_now else R.string.drive_wait)
+        b.repeatBox.visibility = if (prefs.repeatEnabled) View.VISIBLE else View.GONE
+        b.repeatTemplate.text = getString(R.string.msg_use, name(prefs.repeatIndex))
     }
 
     /** Indice del messaggio con quel nome; se non c'è lo crea dal modello pronto */
@@ -790,7 +884,9 @@ class MainActivity : AppCompatActivity() {
             b.btnPro.text = getString(R.string.btn_pro_done)
             b.btnPro.isEnabled = false
         } else {
-            b.planText.text = getString(R.string.plan_free, prefs.sentCount, Prefs.FREE_LIMIT)
+            b.planText.text = if (prefs.trialActive) getString(R.string.trial_until,
+                    java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(Date(prefs.trialUntil)))
+                else getString(R.string.plan_free, prefs.sentCount, Prefs.FREE_LIMIT)
             b.planBar.visibility = View.VISIBLE
             b.planBar.setProgressCompat(prefs.sentCount * 100 / Prefs.FREE_LIMIT, false)
             b.btnPro.isEnabled = true
@@ -821,6 +917,12 @@ class MainActivity : AppCompatActivity() {
             .setMessage(getString(R.string.paywall_text, Prefs.FREE_LIMIT))
             .setPositiveButton(R.string.btn_pro) { _, _ -> buyPro() }
             .setNegativeButton(R.string.later, null)
+            .apply {
+                if (!prefs.trialUsed) setNeutralButton(R.string.trial_btn) { _, _ ->
+                    prefs.startTrial(); refreshPlan()
+                    Toast.makeText(this@MainActivity, R.string.trial_started, Toast.LENGTH_LONG).show()
+                }
+            }
             .show()
     }
 

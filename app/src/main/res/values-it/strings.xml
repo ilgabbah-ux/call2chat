@@ -109,7 +109,7 @@
     <string name="rules_title">Regole</string>
     <string name="cooldown_hint">Non ripetere lo stesso numero per (ore)</string>
     <string name="cooldown_help">La scheda compare sempre: questo limita solo le notifiche</string>
-    <string name="excluded_hint">Numeri esclusi (uno per riga)</string>
+    <string name="excluded_hint">Numeri esclusi (uno per riga, * per un prefisso, es. 800*)</string>
     <string name="plan_title">Piano</string>
     <string name="plan_free">Messaggi gratis usati: %1$d su %2$d</string>
     <string name="plan_pro">Pro sbloccato: messaggi illimitati. Grazie!</string>
@@ -183,6 +183,8 @@
         <item>{posizione}</item>
         <item>{recensioni}</item>
         <item>{sito}</item>
+        <item>{attività}</item>
+        <item>{fine}</item>
     </string-array>
     <string name="theme_title">Tema</string>
     <string name="theme_dark">Scuro</string>
@@ -231,7 +233,7 @@
     <string name="foreign_desc">Se chi chiama ha un prefisso straniero (es. +44, +49), manda un messaggio in un\'altra lingua.</string>
     <string name="foreign_pick">Messaggio per i numeri esteri</string>
     <string name="links_title">I link della tua attività</string>
-    <string name="links_desc">Usali nei messaggi con {posizione}, {recensioni} e {sito}.</string>
+    <string name="links_desc">Usali nei messaggi con {posizione}, {recensioni}, {sito} e {attività}.</string>
     <string name="link_maps_hint">Link della posizione su Google Maps</string>
     <string name="link_reviews_hint">Link per le recensioni Google</string>
     <string name="link_site_hint">Sito o link per prenotare</string>
@@ -264,4 +266,42 @@
         <item quantity="other">%d persone da richiamare</item>
     </plurals>
     <string name="msg_use">Messaggio: %1$s</string>
+    <string name="meet_title">Riunioni dal calendario</string>
+    <string name="meet_desc">Se adesso hai un impegno \"occupato\" nel calendario del telefono, parte il messaggio della riunione. Con {fine} metti l\'ora in cui finisce.</string>
+    <string name="meet_pick">Messaggio durante le riunioni</string>
+    <string name="cat_meeting">In riunione</string>
+    <string name="cat_meeting_text">Ciao! Sono in riunione fino alle {fine}: ti richiamo appena finisco. Se è urgente scrivimi qui.</string>
+    <string name="perm_needed">Serve il permesso per questa funzione</string>
+    <string name="drive_title">Alla guida</string>
+    <string name="drive_desc">Quando il telefono è in Android Auto o collegato in Bluetooth all\'auto, parte il messaggio della guida.</string>
+    <string name="drive_pick">Messaggio alla guida</string>
+    <string name="drive_no_bt">Senza il permesso Bluetooth riconosce solo Android Auto</string>
+    <string name="drive_now">Guida rilevata adesso</string>
+    <string name="drive_wait">Si attiva da sola quando ti colleghi all\'auto</string>
+    <string name="cat_driving">Alla guida</string>
+    <string name="cat_driving_text">Ciao! Sto guidando: ti scrivo appena mi fermo. {attività}</string>
+    <string name="repeat_title">Chi richiama</string>
+    <string name="repeat_desc">Se lo stesso numero chiama di nuovo, riceve un messaggio diverso invece dello stesso.</string>
+    <string name="repeat_pick">Messaggio per chi richiama</string>
+    <string name="cat_repeat">Ha richiamato</string>
+    <string name="cat_repeat_text">Ho visto che hai richiamato! Sono ancora occupato, ma ti rispondo a brevissimo. Grazie della pazienza 🙏</string>
+    <string name="lang_de">Tedesco</string>
+    <string name="lang_fr">Francese</string>
+    <string name="lang_es">Spagnolo</string>
+    <string name="lang_other">Inglese e altre lingue: %1$s</string>
+    <string name="lang_row">%1$s: %2$s</string>
+    <string name="lang_same">come le altre</string>
+    <string name="lang_create">Crea il messaggio in %1$s</string>
+    <string name="lang_pick">Messaggio in %1$s</string>
+    <string name="cat_de">Estero (tedesco)</string>
+    <string name="cat_fr">Estero (francese)</string>
+    <string name="cat_es">Estero (spagnolo)</string>
+    <string name="business_hint">Nome dell\'attività (per {attività})</string>
+    <string name="skip_unverified">Ignora i numeri segnalati come falsi (call center)</string>
+    <string name="trial_btn">Prova Pro gratis 7 giorni</string>
+    <string name="trial_started">Prova di Pro attiva per 7 giorni</string>
+    <string name="trial_until">Prova di Pro attiva fino al %1$s</string>
+    <string name="cat_de_text">Hallo! Danke für Ihren Anruf. Ich kann gerade nicht rangehen: Schreiben Sie mir hier auf WhatsApp, ich antworte so schnell wie möglich. {site}</string>
+    <string name="cat_fr_text">Bonjour ! Merci pour votre appel. Je ne peux pas répondre maintenant : écrivez-moi ici sur WhatsApp, je vous réponds au plus vite. {site}</string>
+    <string name="cat_es_text">¡Hola! Gracias por llamar. Ahora no puedo contestar: escríbeme aquí por WhatsApp y te respondo lo antes posible. {site}</string>
 </resources>

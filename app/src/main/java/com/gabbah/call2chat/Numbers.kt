@@ -32,6 +32,17 @@ object Numbers {
         }
     }
 
+    /** Lingua del messaggio per i numeri esteri: "de", "fr", "es" oppure null (inglese per gli altri) */
+    fun languageOf(waNumber: String): String? {
+        val cc = try { PhoneNumberUtil.getInstance().parse("+" + digits(waNumber), null).countryCode } catch (e: Exception) { return null }
+        return when (cc) {
+            49, 43, 423 -> "de"            // Germania, Austria, Liechtenstein
+            33, 32, 352, 377 -> "fr"       // Francia, Belgio, Lussemburgo, Monaco
+            34, 52, 54, 56, 57, 51, 58 -> "es"   // Spagna e America Latina
+            else -> null
+        }
+    }
+
     /** "+39 333 123 4567" per mostrarlo nelle notifiche */
     fun pretty(waNumber: String): String = try {
         val util = PhoneNumberUtil.getInstance()
