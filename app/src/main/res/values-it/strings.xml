@@ -304,4 +304,12 @@
     <string name="cat_de_text">Hallo! Danke für Ihren Anruf. Ich kann gerade nicht rangehen: Schreiben Sie mir hier auf WhatsApp, ich antworte so schnell wie möglich. {site}</string>
     <string name="cat_fr_text">Bonjour ! Merci pour votre appel. Je ne peux pas répondre maintenant : écrivez-moi ici sur WhatsApp, je vous réponds au plus vite. {site}</string>
     <string name="cat_es_text">¡Hola! Gracias por llamar. Ahora no puedo contestar: escríbeme aquí por WhatsApp y te respondo lo antes posible. {site}</string>
+    <string name="step_phone_title">Chiamate perse</string>
+    <string name="step_phone_text">Consenti a Call2Chat di vedere quando una chiamata finisce senza risposta: ti ricorderà di mandare il messaggio a chi non hai risposto.\n\nNon legge la rubrica né il registro chiamate.</string>
+    <string name="step_phone_btn">Consenti</string>
+    <string name="history_more">Altro</string>
+    <string name="history_save_contact">Salva in rubrica</string>
+    <string name="history_exclude">Non scrivere più a questo numero</string>
+    <string name="history_excluded">Numero escluso: niente più messaggi</string>
+    <string name="history_actions">Opzioni del numero</string>
 </resources>

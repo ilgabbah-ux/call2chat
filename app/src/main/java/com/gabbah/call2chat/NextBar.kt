@@ -37,18 +37,41 @@ object NextBar {
 
     fun hasNext() = pending.isNotEmpty()
 
-    /** Salva i passaggi rimasti e mostra la barra (o la notifica) */
-    fun offer(ctx: Context, steps: List<Intent>) {
+    private fun store(ctx: Context) = ctx.getSharedPreferences("call2chat_next", Context.MODE_PRIVATE)
+
+    /**
+     * Salva i passaggi rimasti e mostra la barra (o la notifica).
+     * Oltre che in memoria li ricordo su disco (numero, SIM, messaggio, a che passaggio siamo):
+     * se Android chiude Call2Chat mentre sei in WhatsApp, il passaggio successivo si ricostruisce.
+     */
+    fun offer(ctx: Context, steps: List<Intent>, number: String? = null, sim: Int = -1, template: Int = 0) {
         pending.clear()
         pending += steps
+        if (number != null) store(ctx).edit().putString("n", number).putInt("s", sim).putInt("t", template)
+            .putInt("i", 1).putLong("at", System.currentTimeMillis()).apply()
         show(ctx.applicationContext)
     }
 
-    /** Toglie e restituisce il prossimo passaggio */
-    fun pop(): Intent? = pending.removeFirstOrNull()
+    /** Toglie e restituisce il prossimo passaggio (ricostruendolo se l'app è stata chiusa nel frattempo) */
+    fun pop(ctx: Context? = null): Intent? {
+        if (pending.isEmpty() && ctx != null) restore(ctx)
+        val next = pending.removeFirstOrNull() ?: return null
+        ctx?.let { c -> store(c).let { it.edit().putInt("i", it.getInt("i", 1) + 1).apply() } }
+        return next
+    }
+
+    private fun restore(ctx: Context) {
+        val st = store(ctx)
+        val number = st.getString("n", null) ?: return
+        if (System.currentTimeMillis() - st.getLong("at", 0L) > AUTO_HIDE_MS) { st.edit().clear().apply(); return }
+        val prefs = Prefs(ctx)
+        val sim = st.getInt("s", -1)
+        pending += Channel.plan(ctx, prefs.channelFor(sim), number, prefs.messageFor(st.getInt("t", 0))).drop(st.getInt("i", 1))
+    }
 
     fun clear(ctx: Context) {
         pending.clear()
+        store(ctx).edit().clear().apply()
         main.post { remove() }
         NotificationManagerCompat.from(ctx).cancel(NOTIF_ID)
     }
@@ -68,23 +91,27 @@ object NextBar {
     fun show(ctx: Context) {
         val next = pending.firstOrNull() ?: return clear(ctx)
         val remaining = pending.joinToString(", ") { label(ctx, it) }
-        if (Overlay.canShow(ctx)) main.post { showBar(ctx, label(ctx, next), remaining) }
-        else showNotification(ctx, label(ctx, next), remaining)
+        if (Overlay.canShow(ctx)) {
+            main.post { showBar(ctx, label(ctx, next), remaining) }
+            // Riserva: la barra sparisce se Android chiude l'app, la notifica resta
+            showNotification(ctx, label(ctx, next), remaining, silent = true)
+        } else showNotification(ctx, label(ctx, next), remaining)
     }
 
     private fun nextIntent(ctx: Context) = Intent(ctx, SendActivity::class.java)
         .putExtra(SendActivity.EXTRA_NEXT, true)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private fun showNotification(ctx: Context, next: String, remaining: String) {
+    private fun showNotification(ctx: Context, next: String, remaining: String, silent: Boolean = false) {
         val pi = PendingIntent.getActivity(ctx, NOTIF_ID, nextIntent(ctx),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(ctx, App.CHANNEL_CALLS)
+        val n = NotificationCompat.Builder(ctx, if (silent) App.CHANNEL_REMIND else App.CHANNEL_CALLS)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle(ctx.getString(R.string.next_title, remaining))
             .setContentText(ctx.getString(R.string.next_hint))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
+            .setSilent(silent)
             .setContentIntent(pi)
             .addAction(R.drawable.ic_send, ctx.getString(R.string.next_send, next), pi)
             .build()
@@ -130,6 +157,7 @@ object NextBar {
             background = GradientDrawable().apply { setColor(col(R.color.wa_green)); cornerRadius = dp(16).toFloat() }
             setOnClickListener {
                 remove()
+                NotificationManagerCompat.from(appCtx).cancel(NOTIF_ID)
                 appCtx.startActivity(nextIntent(appCtx))
             }
         }, LinearLayout.LayoutParams(-2, dp(44)).apply { marginStart = dp(8) })

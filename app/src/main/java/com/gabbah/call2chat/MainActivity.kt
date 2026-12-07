@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
     private val updateLauncher =
         registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     private var pendingKind = Attachments.Kind.PHOTO
-    private val exportFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+    private val exportFile = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? ->
         if (uri != null) Toast.makeText(this, if (Backup.export(this, uri)) R.string.backup_done else R.string.backup_error, Toast.LENGTH_LONG).show()
     }
 
@@ -217,8 +217,8 @@ class MainActivity : AppCompatActivity() {
         b.enabled.setOnCheckedChangeListener { _, on -> prefs.enabled = on; refreshHealth() }
         b.healthAction.setOnClickListener { openSetup() }
         b.btnSetup.setOnClickListener { openSetup() }
-        b.btnExport.setOnClickListener { exportFile.launch("Call2Chat-backup.json") }
-        b.btnImport.setOnClickListener { importFile.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) }
+        b.btnExport.setOnClickListener { exportFile.launch("Call2Chat-backup.zip") }
+        b.btnImport.setOnClickListener { importFile.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "text/plain")) }
 
         // Tema
         b.themeGroup.check(when (prefs.theme) { "light" -> R.id.themeLight; "auto" -> R.id.themeAuto; else -> R.id.themeDark })
@@ -515,15 +515,9 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(getString(R.string.tpl_delete_q, list[editing].name))
             .setPositiveButton(R.string.tpl_delete) { _, _ ->
-                val removed = editing
-                fun shift(i: Int) = when { i == removed -> 0; i > removed -> i - 1; else -> i }
-                val def = shift(prefs.defaultIndex)
-                val off = shift(prefs.offIndex)
-                prefs.saveTemplates(list.filterIndexed { i, _ -> i != removed })
-                prefs.defaultIndex = def
-                prefs.offIndex = off
-                editing = def
-                buildTemplatePills(); loadEditing(); refreshOff()
+                prefs.removeTemplate(editing)
+                editing = prefs.defaultIndex
+                buildTemplatePills(); loadEditing(); refreshOff(); refreshSituations()
             }
             .setNegativeButton(R.string.later, null)
             .show()
@@ -835,6 +829,11 @@ class MainActivity : AppCompatActivity() {
                         (if (e.calledBack) " · " + getString(R.string.history_called) else "")
                     setTextColor(color(if (e.sent || e.calledBack) R.color.mint else R.color.text3)); textSize = 12f
                 })
+                // Tocco sul numero: salva in rubrica o escludi
+                isClickable = true
+                isFocusable = true
+                contentDescription = getString(R.string.history_actions)
+                setOnClickListener { numberActions(e.number) }
             }, LinearLayout.LayoutParams(0, -2, 1f))
             // Richiamato sì/no
             row.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
@@ -857,17 +856,38 @@ class MainActivity : AppCompatActivity() {
                 cornerRadius = dp(14)
                 strokeColor = ColorStateList.valueOf(color(R.color.outline))
                 setTextColor(color(R.color.brand_text))
-                setOnClickListener { pickAndSend(e.number) }
+                setOnClickListener { pickAndSend(e.number, e.sim) }
             })
             list.addView(row)
         }
     }
 
+    /** Dallo storico: salva il numero in rubrica oppure non scrivergli più */
+    private fun numberActions(number: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(Numbers.pretty(number))
+            .setItems(arrayOf(getString(R.string.history_save_contact), getString(R.string.history_exclude))) { _, i ->
+                if (i == 0) {
+                    val add = Intent(android.provider.ContactsContract.Intents.Insert.ACTION)
+                        .setType(android.provider.ContactsContract.RawContacts.CONTENT_TYPE)
+                        .putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, "+$number")
+                    try { startActivity(add) } catch (ex: Exception) { Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show() }
+                } else {
+                    prefs.addExcluded(number)
+                    Toast.makeText(this, R.string.history_excluded, Toast.LENGTH_LONG).show()
+                    b.excluded.setText(prefs.excluded)
+                }
+            }
+            .show()
+    }
+
     /** Dallo storico: scegli quale messaggio mandare */
-    private fun pickAndSend(number: String) {
+    private fun pickAndSend(number: String, sim: Int = -1) {
         val list = prefs.templates()
+        // Con la SIM della chiamata, così risponde con l'app scelta per quella SIM
         fun send(i: Int) = startActivity(Intent(this, SendActivity::class.java)
-            .putExtra(SendActivity.EXTRA_NUMBER, number).putExtra(SendActivity.EXTRA_TEMPLATE, i))
+            .putExtra(SendActivity.EXTRA_NUMBER, number).putExtra(SendActivity.EXTRA_TEMPLATE, i)
+            .putExtra(SendActivity.EXTRA_SIM, sim))
         if (list.size == 1) { send(0); return }
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.pick_message)

@@ -1,8 +1,9 @@
 # libphonenumber carica i metadati dalle risorse
 -keep class com.google.i18n.phonenumbers.** { *; }
 
-# Classi dell'app: tenute intere (servizi, receiver e activity dichiarati nel manifest, JSON)
--keep class com.gabbah.call2chat.** { *; }
+# Le classi dell'app dichiarate nel manifest (activity, servizi, receiver, widget) sono tenute
+# in automatico da Android: niente regola generale, così R8 toglie il codice che non serve.
+
 # Mantiene le righe nei rapporti degli arresti anomali (Android vitals)
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

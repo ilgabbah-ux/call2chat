@@ -19,9 +19,9 @@ class SendActivity : Activity() {
         // Passaggio successivo (video, PDF…) lanciato dalla barra o dalla notifica
         if (intent.getBooleanExtra(EXTRA_NEXT, false)) {
             NotificationManagerCompat.from(this).cancel(4711)
-            val next = NextBar.pop()
+            val next = NextBar.pop(this)
             if (next != null) launch(next)
-            if (NextBar.hasNext()) NextBar.show(this)
+            if (NextBar.hasNext()) NextBar.show(this) else NextBar.clear(this)
             finish()
             return
         }
@@ -64,7 +64,7 @@ class SendActivity : Activity() {
             }
             prefs.markSent(number)
             prefs.countSent()
-            if (steps.size > 1) NextBar.offer(this, steps.drop(1))
+            if (steps.size > 1) NextBar.offer(this, steps.drop(1), number, sim, idx)
         } else {
             Toast.makeText(this, R.string.no_app, Toast.LENGTH_LONG).show()
         }

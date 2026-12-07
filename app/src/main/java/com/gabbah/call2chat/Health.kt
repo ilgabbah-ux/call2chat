@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat
  */
 object Health {
 
-    enum class Step { ROLE, SIMS, CHANNEL, NOTIFICATIONS, OVERLAY, KEEP_ACTIVE, BATTERY, MAKER }
+    enum class Step { ROLE, SIMS, PHONE, CHANNEL, NOTIFICATIONS, OVERLAY, KEEP_ACTIVE, BATTERY, MAKER }
 
     /** Produttori che chiudono le app in background con impostazioni proprie */
     enum class Maker { XIAOMI, SAMSUNG, OPPO, VIVO, HUAWEI, OTHER }
@@ -42,7 +42,11 @@ object Health {
 
     fun steps(ctx: Context): List<Step> = buildList {
         add(Step.ROLE)
-        if (Sims.isDualSim(ctx)) add(Step.SIMS) else if (bothWhatsApp(ctx)) add(Step.CHANNEL)
+        if (Sims.isDualSim(ctx)) add(Step.SIMS) else {
+            // Una SIM sola: il permesso Telefono serve comunque per la notifica "Chiamata persa"
+            add(Step.PHONE)
+            if (bothWhatsApp(ctx)) add(Step.CHANNEL)
+        }
         if (Build.VERSION.SDK_INT >= 33) add(Step.NOTIFICATIONS)
         add(Step.OVERLAY)
         if (Build.VERSION.SDK_INT >= 30) add(Step.KEEP_ACTIVE)
@@ -53,6 +57,7 @@ object Health {
     fun isOk(ctx: Context, s: Step): Boolean = when (s) {
         Step.ROLE -> hasRole(ctx)
         Step.SIMS -> Sims.hasPermission(ctx) && Prefs(ctx).isConfirmed(s.name)
+        Step.PHONE -> Sims.hasPermission(ctx)
         Step.CHANNEL -> Prefs(ctx).isConfirmed(s.name) || Prefs(ctx).channel != Channel.AUTO
         Step.NOTIFICATIONS -> Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -105,7 +110,13 @@ object Health {
                 comp("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"),
                 comp("com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity")
             )
-            Maker.SAMSUNG, Maker.OTHER -> emptyList()
+            // Samsung: Assistenza dispositivo → Batteria (da lì "App in sospensione")
+            Maker.SAMSUNG -> listOf(
+                comp("com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity"),
+                comp("com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"),
+                comp("com.samsung.android.sm", "com.samsung.android.sm.ui.battery.BatteryActivity")
+            )
+            Maker.OTHER -> emptyList()
         }
         return list + appDetails(ctx)
     }

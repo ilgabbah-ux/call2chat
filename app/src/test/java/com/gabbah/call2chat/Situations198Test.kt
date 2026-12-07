@@ -45,7 +45,7 @@ class Situations198Test {
         p.meetingEnabled = true; Meetings.override = { 1L }
         p.drivingEnabled = true; p.drivingIndex = 1
         assertEquals(Prefs.Reason.MEETING, p.autoReason(cal(11)))
-        p.carConnected = true
+        Driving.btOverride = { null }; p.carConnected = true
         assertEquals(Prefs.Reason.DRIVING, p.autoReason(cal(11)))
         assertEquals(1, p.autoIndex(cal(11)))
     }

@@ -46,6 +46,27 @@ class Prefs(ctx: Context) {
         offIndex = offIndex.coerceIn(0, list.size - 1)
     }
 
+    /**
+     * Toglie un messaggio pronto e riallinea tutte le situazioni che lo usavano
+     * (normale, fuori orario, riunione, guida, chi richiama, ferie, estero e lingue).
+     * Chi puntava al messaggio tolto passa al messaggio normale.
+     */
+    fun removeTemplate(removed: Int) {
+        val list = templates()
+        if (list.size <= 1 || removed !in list.indices) return
+        val def = defaultIndex.let { if (it == removed) 0 else if (it > removed) it - 1 else it }
+        fun shift(i: Int) = when { i == removed -> def; i > removed -> i - 1; else -> i }
+        val keys = listOf("tpl_off", "tpl_meet", "tpl_drive", "tpl_repeat", "tpl_vac", "tpl_foreign") +
+            p.all.keys.filter { it.startsWith("tpl_lang_") }
+        val e = p.edit()
+        keys.forEach { k ->
+            val v = p.getInt(k, -1)
+            if (v >= 0) e.putInt(k, shift(v))
+        }
+        e.putInt("tpl_default", def).apply()
+        saveTemplates(list.filterIndexed { i, _ -> i != removed })
+    }
+
     /** Messaggio predefinito (orario normale) */
     var defaultIndex: Int
         get() = p.getInt("tpl_default", 0)
@@ -131,7 +152,9 @@ class Prefs(ctx: Context) {
     /** Auto collegata in Bluetooth (aggiornato da Driving.Receiver) */
     var carConnected: Boolean
         get() = p.getBoolean("car_bt", false)
-        set(v) = p.edit().putBoolean("car_bt", v).apply()
+        set(v) = p.edit().putBoolean("car_bt", v).putLong("car_bt_t", System.currentTimeMillis()).apply()
+    /** Quando è cambiato lo stato dell'auto collegata */
+    val carConnectedAt: Long get() = p.getLong("car_bt_t", 0L)
 
     // ---- Chi richiama ----
     var repeatEnabled: Boolean
@@ -359,6 +382,12 @@ class Prefs(ctx: Context) {
         get() = p.getString("excluded", "") ?: ""
         set(v) = p.edit().putString("excluded", v).apply()
 
+    /** Aggiunge un numero alle esclusioni (dallo storico) */
+    fun addExcluded(e164Digits: String) {
+        if (isExcluded(e164Digits)) return
+        excluded = (excluded.trimEnd().let { if (it.isEmpty()) "" else it + "\n" }) + "+" + e164Digits
+    }
+
     var sentCount: Int
         get() = p.getInt("sent", 0)
         set(v) = p.edit().putInt("sent", v).apply()
@@ -386,7 +415,18 @@ class Prefs(ctx: Context) {
             else if (line.startsWith("+") || line.startsWith("00")) e164Digits.startsWith(d.removePrefix("00"))
             // prefisso nazionale senza +: confronto dopo il prefisso internazionale del numero
             else e164Digits.drop(countryCodeLength(e164Digits)).startsWith(d.removePrefix("0")) || e164Digits.drop(countryCodeLength(e164Digits)).startsWith(d)
-        } else d.length >= 5 && (e164Digits.endsWith(d) || d.endsWith(e164Digits))
+        } else sameNumber(line, e164Digits)
+    }
+
+    /** Il numero scritto nelle esclusioni è proprio questo? ("333 1234567", "+39 333…", "0039…") */
+    private fun sameNumber(line: String, e164Digits: String): Boolean {
+        val d = Numbers.digits(line)
+        if (d.length < 5) return false
+        val full = Numbers.toWhatsApp(line, Numbers.region(app))
+        if (full != null && full == e164Digits) return true
+        // Numero nazionale scritto senza prefisso: confronto la parte dopo il prefisso internazionale
+        val national = e164Digits.drop(countryCodeLength(e164Digits))
+        return d == e164Digits || d == national || (d.length >= 8 && d.removePrefix("0") == national)
     }
 
     private fun countryCodeLength(e164Digits: String): Int = try {
@@ -414,17 +454,34 @@ class Prefs(ctx: Context) {
         p.edit().putString("history", arr.toString()).apply()
     }
 
-    /** true se il numero è già stato proposto entro le ore di pausa */
     /** true se a quel numero è già stata proposta la notifica entro le ore di pausa */
     fun recentlySeen(number: String, now: Long = System.currentTimeMillis()): Boolean {
         val h = cooldownHours
         if (h == 0) return false
-        val last = p.getLong("notified_$number", 0L)
+        val last = notified().optLong(number, 0L)
         return last > 0 && now - last < h * 3_600_000L
     }
 
-    fun markNotified(number: String) =
-        p.edit().putLong("notified_$number", System.currentTimeMillis()).apply()
+    fun markNotified(number: String, now: Long = System.currentTimeMillis()) {
+        val o = notified()
+        o.put(number, now)
+        // Tengo solo quelli dentro la pausa più lunga possibile (30 giorni)
+        val keep = 720 * 3_600_000L
+        o.keys().asSequence().toList().forEach { if (now - o.optLong(it) > keep) o.remove(it) }
+        p.edit().putString("notified", o.toString()).apply()
+    }
+
+    /** Numeri già proposti → quando. Le versioni fino alla 1.9.8 usavano una chiave per numero: le raccolgo qui. */
+    private fun notified(): JSONObject {
+        val o = JSONObject(p.getString("notified", null) ?: "{}")
+        val old = p.all.keys.filter { it.startsWith("notified_") }
+        if (old.isNotEmpty()) {
+            val e = p.edit()
+            old.forEach { k -> o.put(k.removePrefix("notified_"), p.getLong(k, 0L)); e.remove(k) }
+            e.putString("notified", o.toString()).apply()
+        }
+        return o
+    }
 
     fun registerListener(l: SharedPreferences.OnSharedPreferenceChangeListener) =
         p.registerOnSharedPreferenceChangeListener(l)

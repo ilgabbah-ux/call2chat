@@ -1,10 +1,10 @@
 # Call2Chat: pubblicazione su Google Play
 
-Pacchetto: `com.gabbah.call2chat` · versione 1.9.8 (20) · Android 10 e successivi · target API 36
+Pacchetto: `com.gabbah.call2chat` · versione 1.9.9 (21) · Android 10 e successivi · target API 36
 
 ## File
-- `Call2Chat-1.9.8.aab`: da caricare nella Play Console.
-- `Call2Chat-1.9.8.apk`: per provarla sul tuo telefono prima di pubblicare.
+- `Call2Chat-1.9.9.aab`: da caricare nella Play Console.
+- `Call2Chat-1.9.9.apk`: per provarla sul tuo telefono prima di pubblicare.
 - `store/icona-play-512.png`: icona dell'app per la scheda dello Store (512×512, senza angoli arrotondati: li aggiunge Google).
 - `Call2Chat-upload-key.jks`: chiave di caricamento. Da conservare; la password è in Drive "Progetti Claude/Call2Chat/Call2Chat-chiave-password.properties". Con la firma delle app di Google Play, se si perde si può chiedere a Google di sostituirla.
 
@@ -52,6 +52,18 @@ Call2Chat funziona con WhatsApp ma non è affiliata a WhatsApp o Meta.
 **Altre lingue (dalla 1.9.5):** inglese (en-US), spagnolo (es-ES), portoghese (pt-PT), francese (fr-FR), tedesco (de-DE).
 Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..6.png`, copertine `store/copertina_{lingua}.png`.
 Rigenerare: `./gradlew testGithubDebugUnitTest --tests '*StoreShotsTest*'` (con la cartella /home/claude/shots) poi `python3 compose.py` e `python3 cover.py` in /home/claude/shots.
+
+## Novità 1.9.9
+- "Chiamata persa" funziona anche sui telefoni con una SIM sola (nuovo passaggio "Chiamate perse" nella configurazione).
+- Cancellando un messaggio pronto, riunione, guida, chi richiama, ferie, estero e lingue restano collegati al messaggio giusto.
+- "Alla guida" si spegne da solo se il telefono si è riavviato o il vivavoce Bluetooth non è più collegato.
+- Allegati in più passaggi (foto, poi video, poi PDF): il passaggio successivo non si perde se Android chiude l'app; resta anche una notifica di riserva.
+- Invio dallo storico con l'app scelta per la SIM della chiamata.
+- Storico: tocca il numero per "Salva in rubrica" o "Non scrivere più a questo numero".
+- Esclusioni: un numero senza * esclude solo quel numero (prima bastava che finisse con le stesse cifre).
+- Backup in ZIP (anche video grandi senza crash); si importano ancora i vecchi backup JSON. La prova Pro non si riattiva importando un vecchio backup.
+- Samsung: scorciatoia alla pagina Batteria per "App in sospensione".
+- Meno dati salvati (numeri già visti in un'unica voce ripulita dopo 30 giorni) e app più leggera.
 
 ## Novità 1.9.8
 - Riunioni dal calendario: se c'è un impegno "occupato" in corso parte il messaggio "In riunione"; variabile {fine}/{end} con l'ora di fine (permesso Calendario).

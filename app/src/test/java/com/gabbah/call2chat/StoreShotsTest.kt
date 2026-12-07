@@ -117,7 +117,7 @@ class StoreShotsTest {
         val L2 = SIT.getValue(lang)
         q.saveTemplates(q.templates() + listOf(Template(L2[0], L2[1]), Template(L2[2], L2[3]), Template(L2[4], L2[5])))
         q.meetingEnabled = true; q.meetingIndex = 3
-        q.drivingEnabled = true; q.drivingIndex = 4; q.carConnected = true
+        q.drivingEnabled = true; q.drivingIndex = 4; Driving.btOverride = { null }; q.carConnected = true
         q.repeatEnabled = true; q.repeatIndex = 5
         Meetings.override = { it + 45 * 60_000L }
         main(app, 1, "${lang}_situazioni")

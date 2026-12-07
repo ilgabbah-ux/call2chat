@@ -292,4 +292,12 @@
     <string name="cat_de_text">Hallo! Danke für Ihren Anruf. Ich kann gerade nicht rangehen: Schreiben Sie mir hier auf WhatsApp, ich antworte so schnell wie möglich. {site}</string>
     <string name="cat_fr_text">Bonjour ! Merci pour votre appel. Je ne peux pas répondre maintenant : écrivez-moi ici sur WhatsApp, je vous réponds au plus vite. {site}</string>
     <string name="cat_es_text">¡Hola! Gracias por llamar. Ahora no puedo contestar: escríbeme aquí por WhatsApp y te respondo lo antes posible. {site}</string>
+    <string name="step_phone_title">Llamadas perdidas</string>
+    <string name="step_phone_text">Permite que Call2Chat vea cuándo una llamada termina sin respuesta: te recordará enviar el mensaje a quien no contestaste.\n\nNo lee tus contactos ni el registro de llamadas.</string>
+    <string name="step_phone_btn">Permitir</string>
+    <string name="history_more">Más</string>
+    <string name="history_save_contact">Guardar en contactos</string>
+    <string name="history_exclude">No escribir más a este número</string>
+    <string name="history_excluded">Número excluido: no más mensajes</string>
+    <string name="history_actions">Opciones del número</string>
 </resources>

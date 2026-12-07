@@ -132,6 +132,7 @@ class SetupActivity : AppCompatActivity() {
                 show(R.drawable.ill_role, R.string.step_sims_text, R.string.step_sims_btn)
                 if (Sims.hasPermission(this)) { b.primary.visibility = View.GONE; buildSimRows() }
             }
+            Step.PHONE -> show(R.drawable.ill_notif, R.string.step_phone_text, R.string.step_phone_btn)
             Step.CHANNEL -> {
                 show(R.drawable.ill_notif, R.string.step_channel_text, R.string.step_open)
                 b.primary.visibility = View.GONE
@@ -158,6 +159,7 @@ class SetupActivity : AppCompatActivity() {
     private fun titleOf(s: Step) = when (s) {
         Step.ROLE -> R.string.step_role_title
         Step.SIMS -> R.string.step_sims_title
+        Step.PHONE -> R.string.step_phone_title
         Step.CHANNEL -> R.string.step_channel_title
         Step.NOTIFICATIONS -> R.string.step_notif_title
         Step.OVERLAY -> R.string.step_overlay_title
@@ -260,7 +262,7 @@ class SetupActivity : AppCompatActivity() {
                 try { roleLauncher.launch(rm.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)) }
                 catch (e: Exception) { openFirst(listOf(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))) }
             }
-            Step.SIMS -> permLauncher.launch(Manifest.permission.READ_PHONE_STATE)
+            Step.SIMS, Step.PHONE -> permLauncher.launch(Manifest.permission.READ_PHONE_STATE)
             Step.CHANNEL -> {}
             Step.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= 33) permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             Step.OVERLAY -> openFirst(listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))))

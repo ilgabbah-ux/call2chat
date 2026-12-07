@@ -11,11 +11,41 @@ import android.os.Build
 
 /** Alla guida: telefono in modalità auto (Android Auto) o collegato in Bluetooth all'impianto dell'auto. */
 object Driving {
+    /** Per i test: sostituisce la verifica del Bluetooth (true/false collegato, null non verificabile) */
+    @Volatile var btOverride: (() -> Boolean?)? = null
+
     fun isDriving(ctx: Context): Boolean {
         val car = try {
             ctx.getSystemService(UiModeManager::class.java)?.currentModeType == Configuration.UI_MODE_TYPE_CAR
         } catch (e: Exception) { false }
-        return car || Prefs(ctx).carConnected
+        return car || carStillConnected(ctx)
+    }
+
+    /**
+     * "Auto collegata" vale solo se è successo dopo l'ultima accensione del telefono
+     * e se il vivavoce Bluetooth risulta ancora collegato: se il telefono si spegne in auto
+     * lo scollegamento non arriva, e senza questo controllo tutti riceverebbero "Alla guida".
+     */
+    fun carStillConnected(ctx: Context): Boolean {
+        val p = Prefs(ctx)
+        if (!p.carConnected) return false
+        // (un minuto di margine per gli orologi che si correggono all'accensione)
+        val bootedAt = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime() - 60_000L
+        if (p.carConnectedAt in 1 until bootedAt) { p.carConnected = false; return false }
+        val test = btOverride
+        val stillOn = if (test != null) test() else try {
+            val adapter = ctx.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+            when {
+                adapter == null -> null
+                !adapter.isEnabled -> false
+                else -> adapter.getProfileConnectionState(android.bluetooth.BluetoothProfile.HEADSET) ==
+                    android.bluetooth.BluetoothProfile.STATE_CONNECTED ||
+                    adapter.getProfileConnectionState(android.bluetooth.BluetoothProfile.A2DP) ==
+                    android.bluetooth.BluetoothProfile.STATE_CONNECTED
+            }
+        } catch (e: SecurityException) { null }   // senza permesso non si può verificare: vale l'ultimo stato
+        if (stillOn == false) { p.carConnected = false; return false }
+        return true
     }
 
     fun isCarDevice(d: BluetoothDevice?): Boolean = try {

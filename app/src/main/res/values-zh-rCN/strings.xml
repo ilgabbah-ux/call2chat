@@ -291,4 +291,12 @@
     <string name="cat_de_text">Hallo! Danke für Ihren Anruf. Ich kann gerade nicht rangehen: Schreiben Sie mir hier auf WhatsApp, ich antworte so schnell wie möglich. {site}</string>
     <string name="cat_fr_text">Bonjour ! Merci pour votre appel. Je ne peux pas répondre maintenant : écrivez-moi ici sur WhatsApp, je vous réponds au plus vite. {site}</string>
     <string name="cat_es_text">¡Hola! Gracias por llamar. Ahora no puedo contestar: escríbeme aquí por WhatsApp y te respondo lo antes posible. {site}</string>
+    <string name="step_phone_title">未接来电</string>
+    <string name="step_phone_text">允许 Call2Chat 知道来电何时未接听结束：它会提醒你给未接听的人发送消息。\n\n不会读取通讯录或通话记录。</string>
+    <string name="step_phone_btn">允许</string>
+    <string name="history_more">更多</string>
+    <string name="history_save_contact">保存到通讯录</string>
+    <string name="history_exclude">不再给此号码发消息</string>
+    <string name="history_excluded">号码已排除：不再发送消息</string>
+    <string name="history_actions">号码选项</string>
 </resources>
