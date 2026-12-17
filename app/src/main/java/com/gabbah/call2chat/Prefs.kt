@@ -271,6 +271,11 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("setup_seen", false)
         set(v) = p.edit().putBoolean("setup_seen", v).apply()
 
+    /** Ultima versione di cui si sono viste le novità */
+    var whatsNewSeen: Int
+        get() = p.getInt("whats_new_seen", 0)
+        set(v) = p.edit().putInt("whats_new_seen", v).apply()
+
     // ---- Statistiche ----
 
     data class Day(val label: String, val calls: Int, val sent: Int)

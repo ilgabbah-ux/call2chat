@@ -299,4 +299,9 @@
     <string name="history_exclude">不再给此号码发消息</string>
     <string name="history_excluded">号码已排除：不再发送消息</string>
     <string name="history_actions">号码选项</string>
+    <string name="btn_feedback">联系开发者</string>
+    <string name="feedback_subject">Call2Chat %1$s – 反馈</string>
+    <string name="feedback_no_app">未找到邮件应用。请写信至 %1$s</string>
+    <string name="whats_new_title">%1$s 新功能</string>
+    <string name="whats_new_text">• 设置中新增“联系开发者”按钮：邮件已自动填写版本和手机型号，方便反馈问题或建议。\n• 本窗口，每次更新后显示一次。\n\n有问题？告诉我：每条反馈都会进入下一个版本。</string>
 </resources>

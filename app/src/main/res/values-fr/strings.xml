@@ -300,4 +300,9 @@
     <string name="history_exclude">Ne plus écrire à ce numéro</string>
     <string name="history_excluded">Numéro exclu : plus de messages</string>
     <string name="history_actions">Options du numéro</string>
+    <string name="btn_feedback">Écrire au développeur</string>
+    <string name="feedback_subject">Call2Chat %1$s – avis</string>
+    <string name="feedback_no_app">Aucune app e-mail trouvée. Écrivez à %1$s</string>
+    <string name="whats_new_title">Nouveautés de la %1$s</string>
+    <string name="whats_new_text">• Bouton « Écrire au développeur » dans les Réglages : un e-mail avec la version et le modèle du téléphone déjà remplis, pour signaler un problème ou une idée.\n• Cette fenêtre, affichée une fois après chaque mise à jour.\n\nQuelque chose ne marche pas ? Dites-le-moi : chaque retour entre dans la prochaine version.</string>
 </resources>

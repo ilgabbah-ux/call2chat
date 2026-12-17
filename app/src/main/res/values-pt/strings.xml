@@ -300,4 +300,9 @@
     <string name="history_exclude">Não escrever mais a este número</string>
     <string name="history_excluded">Número excluído: sem mais mensagens</string>
     <string name="history_actions">Opções do número</string>
+    <string name="btn_feedback">Escrever ao programador</string>
+    <string name="feedback_subject">Call2Chat %1$s – feedback</string>
+    <string name="feedback_no_app">Nenhuma app de email encontrada. Escreva para %1$s</string>
+    <string name="whats_new_title">Novidades da %1$s</string>
+    <string name="whats_new_text">• Botão \"Escrever ao programador\" nas Definições: um email com a versão e o modelo do telemóvel já escritos, para reportar problemas ou ideias.\n• Esta janela, mostrada uma vez após cada atualização.\n\nAlgo não funciona? Diga-me: cada relato entra na próxima versão.</string>
 </resources>

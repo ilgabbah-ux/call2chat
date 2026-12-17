@@ -1,10 +1,10 @@
 # Call2Chat: pubblicazione su Google Play
 
-Pacchetto: `com.gabbah.call2chat` · versione 1.9.9 (21) · Android 10 e successivi · target API 36
+Pacchetto: `com.gabbah.call2chat` · versione 1.9.10 (22) · Android 10 e successivi · target API 36
 
 ## File
-- `Call2Chat-1.9.9.aab`: da caricare nella Play Console.
-- `Call2Chat-1.9.9.apk`: per provarla sul tuo telefono prima di pubblicare.
+- `Call2Chat-1.9.10.aab`: da caricare nella Play Console.
+- `Call2Chat-1.9.10.apk`: per provarla sul tuo telefono prima di pubblicare.
 - `store/icona-play-512.png`: icona dell'app per la scheda dello Store (512×512, senza angoli arrotondati: li aggiunge Google).
 - `Call2Chat-upload-key.jks`: chiave di caricamento. Da conservare; la password è in Drive "Progetti Claude/Call2Chat/Call2Chat-chiave-password.properties". Con la firma delle app di Google Play, se si perde si può chiedere a Google di sostituirla.
 
@@ -52,6 +52,10 @@ Call2Chat funziona con WhatsApp ma non è affiliata a WhatsApp o Meta.
 **Altre lingue (dalla 1.9.5):** inglese (en-US), spagnolo (es-ES), portoghese (pt-PT), francese (fr-FR), tedesco (de-DE).
 Testi completi in `store/listing.py`, screenshot `store/{lingua}_1..6.png`, copertine `store/copertina_{lingua}.png`.
 Rigenerare: `./gradlew testGithubDebugUnitTest --tests '*StoreShotsTest*'` (con la cartella /home/claude/shots) poi `python3 compose.py` e `python3 cover.py` in /home/claude/shots.
+
+## Novità 1.9.10
+- Impostazioni: pulsante "Scrivi allo sviluppatore" (email con versione, modello del telefono e passaggi di configurazione mancanti già scritti; niente numeri né messaggi).
+- Dopo ogni aggiornamento, una finestra con le novità della versione (una volta sola; non alla prima installazione).
 
 ## Novità 1.9.9
 - "Chiamata persa" funziona anche sui telefoni con una SIM sola (nuovo passaggio "Chiamate perse" nella configurazione).
