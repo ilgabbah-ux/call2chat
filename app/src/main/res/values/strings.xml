@@ -313,4 +313,9 @@
     <string name="history_exclude">Never message this number</string>
     <string name="history_excluded">Number excluded: no more messages</string>
     <string name="history_actions">Number options</string>
+    <string name="btn_feedback">Write to the developer</string>
+    <string name="feedback_subject">Call2Chat %1$s – feedback</string>
+    <string name="feedback_no_app">No email app found. Write to %1$s</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
+    <string name="whats_new_text">• \"Write to the developer\" button in Settings: an email with version and phone model already filled in, to report problems or ideas.\n• This window, shown once after each update.\n\nSomething not working? Tell me: every report goes into the next version.</string>
 </resources>

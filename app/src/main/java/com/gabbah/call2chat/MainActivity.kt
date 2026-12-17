@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.util.TypedValue
@@ -113,6 +114,7 @@ class MainActivity : AppCompatActivity() {
         // Al primo avvio parte la configurazione guidata
         if (!prefs.setupSeen || Health.essentialMissing(this).isNotEmpty()) openSetup()
         if (intent.getBooleanExtra(EXTRA_PAYWALL, false)) showPaywall()
+        maybeWhatsNew()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -150,6 +152,36 @@ class MainActivity : AppCompatActivity() {
         prefs.reviewAsked = true
         val mgr = com.google.android.play.core.review.ReviewManagerFactory.create(this)
         mgr.requestReviewFlow().addOnSuccessListener { info -> mgr.launchReviewFlow(this, info) }
+    }
+
+    /** Dopo un aggiornamento (non alla prima installazione) mostra una volta le novità della versione */
+    private fun maybeWhatsNew() {
+        // Se si apre la configurazione guidata, le novità aspettano il prossimo avvio
+        if (prefs.setupSeen && Health.essentialMissing(this).isNotEmpty()) return
+        val seen = prefs.whatsNewSeen
+        prefs.whatsNewSeen = BuildConfig.VERSION_CODE
+        if (!prefs.setupSeen || seen >= BuildConfig.VERSION_CODE) return
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.whats_new_title, BuildConfig.VERSION_NAME))
+            .setMessage(R.string.whats_new_text)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNeutralButton(R.string.btn_feedback) { _, _ -> sendFeedback() }
+            .show()
+    }
+
+    /** Email allo sviluppatore con versione, telefono e passaggi mancanti già scritti (niente numeri né messaggi) */
+    private fun sendFeedback() {
+        val missing = Health.missing(this).joinToString { it.name }.ifEmpty { "-" }
+        val info = "\n\n---\nCall2Chat ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}, ${BuildConfig.FLAVOR})" +
+            "\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}" +
+            "\nSetup: $missing"
+        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+            .putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+            .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.feedback_subject, BuildConfig.VERSION_NAME))
+            .putExtra(Intent.EXTRA_TEXT, info)
+        try { startActivity(i) } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, getString(R.string.feedback_no_app, FEEDBACK_EMAIL), Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Messaggi pronti per categoria: si aggiunge una copia da modificare */
@@ -217,6 +249,7 @@ class MainActivity : AppCompatActivity() {
         b.enabled.setOnCheckedChangeListener { _, on -> prefs.enabled = on; refreshHealth() }
         b.healthAction.setOnClickListener { openSetup() }
         b.btnSetup.setOnClickListener { openSetup() }
+        b.btnFeedback.setOnClickListener { sendFeedback() }
         b.btnExport.setOnClickListener { exportFile.launch("Call2Chat-backup.zip") }
         b.btnImport.setOnClickListener { importFile.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "text/plain")) }
 
@@ -984,5 +1017,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PAYWALL = "paywall"
+        const val FEEDBACK_EMAIL = "ilgabbah@gmail.com"
     }
 }

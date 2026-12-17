@@ -300,4 +300,9 @@
     <string name="history_exclude">Dieser Nummer nicht mehr schreiben</string>
     <string name="history_excluded">Nummer ausgeschlossen: keine Nachrichten mehr</string>
     <string name="history_actions">Optionen für die Nummer</string>
+    <string name="btn_feedback">Dem Entwickler schreiben</string>
+    <string name="feedback_subject">Call2Chat %1$s – Feedback</string>
+    <string name="feedback_no_app">Keine E-Mail-App gefunden. Schreib an %1$s</string>
+    <string name="whats_new_title">Neu in %1$s</string>
+    <string name="whats_new_text">• Schaltfläche „Dem Entwickler schreiben“ in den Einstellungen: eine E-Mail mit Version und Handymodell schon ausgefüllt, für Probleme oder Ideen.\n• Dieses Fenster, einmal nach jedem Update.\n\nEtwas funktioniert nicht? Sag es mir: jede Meldung kommt in die nächste Version.</string>
 </resources>

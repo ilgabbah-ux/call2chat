@@ -312,4 +312,9 @@
     <string name="history_exclude">Non scrivere più a questo numero</string>
     <string name="history_excluded">Numero escluso: niente più messaggi</string>
     <string name="history_actions">Opzioni del numero</string>
+    <string name="btn_feedback">Scrivi allo sviluppatore</string>
+    <string name="feedback_subject">Call2Chat %1$s – feedback</string>
+    <string name="feedback_no_app">Nessuna app email trovata. Scrivi a %1$s</string>
+    <string name="whats_new_title">Novità della %1$s</string>
+    <string name="whats_new_text">• Pulsante \"Scrivi allo sviluppatore\" nelle Impostazioni: un\'email con versione e modello del telefono già scritti, per segnalare problemi o idee.\n• Questa finestra, mostrata una volta dopo ogni aggiornamento.\n\nQualcosa non va? Dimmelo: ogni segnalazione finisce nella prossima versione.</string>
 </resources>
